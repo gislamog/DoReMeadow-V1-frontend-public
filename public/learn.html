@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#a7e4f5">
+  <title>Learn — Piano Pogo</title>
+  <base href="/piano-pogo/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/app.css?v=3">
+</head>
+<body>
+  <div class="app-screen">
+    <div id="nav-mount" data-active="learn"></div>
+
+    <main class="learn-main">
+      <div class="learn-intro">
+        <div class="learn-heading">
+          <h1>Learn <span class="sparkle" aria-hidden="true">✦</span></h1>
+          <p>Follow the roadmap and complete lessons in order.</p>
+        </div>
+        <div class="streak-card">
+          <div class="streak-title"><span aria-hidden="true">🔥</span> 7 Day Streak!</div>
+          <p>Keep going!</p>
+          <div class="streak-days">
+            <span class="streak-day done">M</span>
+            <span class="streak-day done">T</span>
+            <span class="streak-day done">W</span>
+            <span class="streak-day done">T</span>
+            <span class="streak-day">F</span>
+            <span class="streak-day">S</span>
+            <span class="streak-day">S</span>
+          </div>
+        </div>
+      </div>
+
+      <section class="lesson-section section-green">
+        <div class="section-header">
+          <h2><span aria-hidden="true">🎵</span> Section 1: Meet the Notes</h2>
+          <p>Get to know the keys and their sounds!</p>
+          <div class="section-progress">
+            <div class="progress-track"><div class="progress-fill" style="width: 50%"></div></div>
+            <span>3 / 6 complete</span>
+          </div>
+        </div>
+        <div class="lesson-row">
+          <div class="lesson-node done"><span class="node-circle">🎹<span class="badge">✓</span></span><span class="node-label">1. Meet C</span></div>
+          <div class="lesson-node done"><span class="node-circle">🎹<span class="badge">✓</span></span><span class="node-label">2. Meet D</span></div>
+          <div class="lesson-node done"><span class="node-circle">🎹<span class="badge">✓</span></span><span class="node-label">3. Meet E</span></div>
+          <div class="lesson-node current"><span class="node-circle">🎵</span><span class="node-label">4. Find C &amp; E</span><span class="current-tag">Current Lesson</span></div>
+          <div class="lesson-node locked"><span class="node-circle">🔒</span><span class="node-label">5. Find D &amp; F</span></div>
+          <div class="lesson-node locked"><span class="node-circle">🔒</span><span class="node-label">6. Mini Song</span></div>
+        </div>
+      </section>
+
+      <section class="lesson-section section-blue">
+        <div class="section-header">
+          <h2><span aria-hidden="true">🎵</span> Section 2: Practice &amp; Patterns</h2>
+          <p>Build your skills with fun patterns!</p>
+          <div class="section-progress">
+            <div class="progress-track"><div class="progress-fill fill-blue" style="width: 17%"></div></div>
+            <span>1 / 6 complete</span>
+          </div>
+        </div>
+        <div class="lesson-row">
+          <div class="lesson-node done"><span class="node-circle">👏<span class="badge">✓</span></span><span class="node-label">1. Step or Skip</span></div>
+          <div class="lesson-node current"><span class="node-circle">🎵</span><span class="node-label">2. Follow the Beat</span><span class="current-tag">Current Lesson</span></div>
+          <div class="lesson-node locked"><span class="node-circle">🔒</span><span class="node-label">3. Simple Rhythms</span></div>
+          <div class="lesson-node locked"><span class="node-circle">🔒</span><span class="node-label">4. Left Hand Patterns</span></div>
+          <div class="lesson-node locked"><span class="node-circle">🔒</span><span class="node-label">5. Right Hand Patterns</span></div>
+          <div class="lesson-node locked"><span class="node-circle">🔒</span><span class="node-label">6. Play Together</span></div>
+        </div>
+      </section>
+
+      <section class="lesson-section section-purple">
+        <div class="section-header">
+          <h2><span aria-hidden="true">🎼</span> Section 3: Reading Music</h2>
+          <p>Read the notes, play the music!</p>
+          <div class="section-progress">
+            <div class="progress-track"><div class="progress-fill fill-purple" style="width: 0%"></div></div>
+            <span>0 / 6 complete</span>
+          </div>
+        </div>
+        <div class="lesson-row">
+          <div class="lesson-node locked"><span class="node-circle">🔒</span><span class="node-label">1. Treble Staff</span></div>
+          <div class="lesson-node locked"><span class="node-circle">🔒</span><span class="node-label">2. Bass Staff</span></div>
+          <div class="lesson-node locked"><span class="node-circle">🔒</span><span class="node-label">3. Note Names</span></div>
+          <div class="lesson-node locked"><span class="node-circle">🔒</span><span class="node-label">4. Read &amp; Play</span></div>
+          <div class="lesson-node locked"><span class="node-circle">🔒</span><span class="node-label">5. Music Quiz</span></div>
+          <div class="lesson-node locked"><span class="node-circle">🔒</span><span class="node-label">6. Mini Song</span></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="assets/nav.js"></script>
+</body>
+</html>

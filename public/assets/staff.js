@@ -1,0 +1,439 @@
+import { getNote } from './notes.js';
+
+export function showLetterAt(state, index) {
+  if (!state) return true;
+  if (state.showLetters === false) return false;
+  if (typeof state.hideLettersFrom === 'number') return index < state.hideLettersFrom;
+  return true;
+}
+
+var LINE_GAP = 26;
+var STAFF_TOP = 28;
+var VIEW_W = 720;
+var VIEW_H = 180;
+var STAFF_LEFT = 18;
+var STAFF_RIGHT = 702;
+var GRAND_BASS_TOP = STAFF_TOP + LINE_GAP * 4 + 72;
+var HEAD_W = 38;
+var LINE_STROKE = 2.4;
+var LEDGER_STROKE = 4;
+
+function setLayout(width, height, grand) {
+  var w = Math.max(width, 40);
+  VIEW_W = w;
+  var padX = Math.max(6, w * 0.012);
+  LINE_GAP = (w - padX * 2) / (grand ? 18 : 24);
+  HEAD_W = LINE_GAP * 1.46;
+  LINE_STROKE = Math.max(1.5, LINE_GAP * 0.092);
+  LEDGER_STROKE = Math.max(2.2, LINE_GAP * 0.15);
+  STAFF_LEFT = padX;
+  STAFF_RIGHT = w - padX;
+  var spaceTop = LINE_GAP * 1.55;
+  var spaceBottom = LINE_GAP * 1.95;
+  STAFF_TOP = spaceTop;
+  if (grand) {
+    GRAND_BASS_TOP = STAFF_TOP + LINE_GAP * 4 + LINE_GAP * 2.4;
+    VIEW_H = GRAND_BASS_TOP + LINE_GAP * 4 + spaceBottom;
+  } else {
+    GRAND_BASS_TOP = STAFF_TOP + LINE_GAP * 4 + LINE_GAP * 2.4;
+    VIEW_H = STAFF_TOP + LINE_GAP * 4 + spaceBottom;
+  }
+}
+
+function lineY(top, indexFromTop) {
+  return top + indexFromTop * LINE_GAP;
+}
+
+function trebleY(stepsFromC, top) {
+  var e4 = lineY(top, 4);
+  return e4 - (stepsFromC - 2) * (LINE_GAP / 2);
+}
+
+function bassY(stepsFromC, top) {
+  var g2 = lineY(top, 4);
+  return g2 - (stepsFromC + 2) * (LINE_GAP / 2);
+}
+
+function noteY(note, topForClef) {
+  if (note.clef === 'bass') return bassY(note.stepsFromC, topForClef);
+  return trebleY(note.stepsFromC, topForClef);
+}
+
+function staffLines(x1, x2, top) {
+  var html = '';
+  for (var i = 0; i < 5; i += 1) {
+    var y = lineY(top, i);
+    html += '<line class="staff-line" x1="' + x1.toFixed(1) + '" y1="' + y.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke-width="' + LINE_STROKE.toFixed(2) + '" />';
+  }
+  return html;
+}
+
+function trebleClef(top) {
+  var gY = lineY(top, 3);
+  var fontSize = Math.round(LINE_GAP * 5.1);
+  var x = STAFF_LEFT;
+  var y = gY + fontSize * 0.35;
+  return (
+    '<text class="staff-clef treble" x="' + x + '" y="' + y.toFixed(1) + '" font-size="' + fontSize + '">&#x1D11E;</text>'
+  );
+}
+
+function bassClef(top) {
+  var fY = lineY(top, 1);
+  var scale = LINE_GAP / 18;
+  var tx = STAFF_LEFT + 8;
+  var ty = fY - 18 * scale;
+  return (
+    '<g class="staff-clef bass" transform="translate(' + tx + ' ' + ty.toFixed(1) + ') scale(' + scale.toFixed(2) + ')">' +
+      '<path d="M4 6c0-4 4.2-6.4 9.2-6.4 8.6 0 16 6.2 16 16.6 0 14.8-12.6 24-27.6 31.2 3.4 1.6 7.2 2.4 11.2 2.4 14.2 0 24.6-9.2 24.6-23.2C37.4 12.2 26.8 2 12.8 2 9.2 2 6 3.2 4 6zm32.4 8.4a3.4 3.4 0 1 1 0 6.8 3.4 3.4 0 0 1 0-6.8zm0 12.2a3.4 3.4 0 1 1 0 6.8 3.4 3.4 0 0 1 0-6.8z"/>' +
+    '</g>'
+  );
+}
+
+function clefGlyph(kind, top) {
+  if (kind === 'bass') return bassClef(top);
+  return trebleClef(top);
+}
+
+function brace(top, bottom) {
+  return '<path class="staff-brace" d="M22 ' + top + ' C-4 ' + (top + 36) + ', -4 ' + (bottom - 36) + ', 22 ' + bottom + ' C6 ' + ((top + bottom) / 2 + 20) + ', 6 ' + ((top + bottom) / 2 - 20) + ', 22 ' + top + '" />';
+}
+
+function ledger(cx, cy) {
+  var half = LINE_GAP * 1.35;
+  return '<line class="staff-ledger" x1="' + (cx - half) + '" y1="' + cy + '" x2="' + (cx + half) + '" y2="' + cy + '" stroke-width="' + LEDGER_STROKE.toFixed(2) + '" />';
+}
+
+var NOTE_GLYPHS = {
+  quarter: {
+    href: 'assets/note-quarter.png',
+    imgW: 887,
+    imgH: 1774,
+    headCx: 449.1,
+    headCy: 1510.0,
+    headW: 597
+  },
+  half: {
+    href: 'assets/note-half.png',
+    imgW: 1254,
+    imgH: 1254,
+    headCx: 533.9,
+    headCy: 1043.5,
+    headW: 434
+  },
+  whole: {
+    href: 'assets/note-whole.png',
+    imgW: 2000,
+    imgH: 1167,
+    headCx: 915.5,
+    headCy: 581.6,
+    headW: 1833
+  }
+};
+
+function noteGlyph(duration) {
+  return NOTE_GLYPHS[duration] || NOTE_GLYPHS.quarter;
+}
+
+function hearSparks(cx, cy) {
+  var s = HEAD_W / 38;
+  return (
+    '<g class="staff-hear-sparks" aria-hidden="true">' +
+      '<rect x="' + (cx + 26 * s) + '" y="' + (cy - 16 * s) + '" width="' + (16 * s) + '" height="' + (6 * s) + '" rx="' + (3 * s) + '" transform="rotate(-28 ' + (cx + 34 * s) + ' ' + (cy - 13 * s) + ')" />' +
+      '<rect x="' + (cx + 28 * s) + '" y="' + (cy + 8 * s) + '" width="' + (13 * s) + '" height="' + (5 * s) + '" rx="' + (2.5 * s) + '" transform="rotate(22 ' + (cx + 34 * s) + ' ' + (cy + 10 * s) + ')" />' +
+      '<rect x="' + (cx - 42 * s) + '" y="' + (cy - 12 * s) + '" width="' + (14 * s) + '" height="' + (5 * s) + '" rx="' + (2.5 * s) + '" transform="rotate(18 ' + (cx - 35 * s) + ' ' + (cy - 9 * s) + ')" />' +
+    '</g>'
+  );
+}
+
+function successSparks(cx, cy) {
+  var s = HEAD_W / 38;
+  var w = 48 * s;
+  var h = 58 * s;
+  var gap = 6 * s;
+  var r = HEAD_W / 2;
+  return (
+    '<g class="staff-success-sparks" aria-hidden="true">' +
+      '<image class="staff-success-spark staff-success-spark-left" href="assets/note-left-sparks.png" x="' + (cx - r - gap - w).toFixed(1) + '" y="' + (cy - h / 2).toFixed(1) + '" width="' + w + '" height="' + h + '" preserveAspectRatio="xMaxYMid meet" />' +
+      '<image class="staff-success-spark staff-success-spark-right" href="assets/note-right-sparks.png" x="' + (cx + r + gap).toFixed(1) + '" y="' + (cy - h / 2).toFixed(1) + '" width="' + w + '" height="' + h + '" preserveAspectRatio="xMinYMid meet" />' +
+    '</g>'
+  );
+}
+
+function noteSvg(cx, cy, stemUp, index, extra, duration, letter, noteId) {
+  var spec = noteGlyph(duration);
+  var scale = HEAD_W / spec.headW;
+  var imgW = spec.imgW * scale;
+  var imgH = spec.imgH * scale;
+  var x = -spec.headCx * scale;
+  var y = -spec.headCy * scale;
+  var flip = duration !== 'whole' && !stemUp ? ' transform="rotate(180)"' : '';
+  var label = letter ? String(letter) : '';
+  var letterSize = HEAD_W * 0.45;
+  var labelMarkup = label
+    ? '<text class="staff-note-letter" x="' + (-HEAD_W * 0.04).toFixed(1) + '" y="' + (HEAD_W * 0.02).toFixed(1) + '" font-size="' + letterSize.toFixed(1) + '" text-anchor="middle" dominant-baseline="central">' + label + '</text>'
+    : '';
+  return (
+    '<g class="staff-note" data-index="' + index + '" data-note="' + (noteId || '') + '" data-duration="' + (duration || 'quarter') + '" transform="translate(' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ')">' +
+      '<g class="staff-note-body">' +
+        (extra || '') +
+        successSparks(0, 0) +
+        hearSparks(0, 0) +
+        '<image class="staff-note-glyph" href="' + spec.href + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + imgW.toFixed(1) + '" height="' + imgH.toFixed(1) + '"' + flip + ' />' +
+        labelMarkup +
+      '</g>' +
+    '</g>'
+  );
+}
+
+function snapTrebleClef(svg, top) {
+  var clef = svg.querySelector('text.staff-clef.treble');
+  if (!clef) return;
+  try {
+    var gY = lineY(top, 3);
+    var box = clef.getBBox();
+    if (!box || !box.height) return;
+    var y = parseFloat(clef.getAttribute('y')) || 0;
+    var curlY = box.y + box.height * 0.50;
+    clef.setAttribute('y', (y + (gY - curlY)).toFixed(1));
+    box = clef.getBBox();
+    var x = parseFloat(clef.getAttribute('x')) || 0;
+    clef.setAttribute('x', (x + (STAFF_LEFT - box.x)).toFixed(1));
+  } catch (err) {
+    return;
+  }
+}
+
+function noteX() {
+  return (STAFF_LEFT + STAFF_RIGHT) / 2;
+}
+
+function noteXs(count) {
+  var mid = noteX();
+  if (count <= 1) return [mid];
+  var minX = STAFF_LEFT + LINE_GAP * 3.4;
+  var maxX = STAFF_RIGHT - LINE_GAP * 1.1;
+  var gap = Math.min(LINE_GAP * 6.2, (maxX - minX) / (count - 1));
+  var start = mid - (gap * (count - 1)) / 2;
+  if (start < minX) start = minX;
+  var xs = [];
+  for (var i = 0; i < count; i += 1) {
+    xs.push(start + gap * i);
+  }
+  return xs;
+}
+
+export function mountStaff(element, options) {
+  if (!element) {
+    return {
+      show: function () {},
+      showNotes: function () {},
+      setCurrent: function () {},
+      markDone: function () {},
+      flashCorrect: function () {},
+      flashHear: function () {},
+      clear: function () {}
+    };
+  }
+  var mode = (options && options.clef) || 'treble';
+  if (mode === 'both') mode = 'grand';
+  var grand = mode === 'grand';
+  var svg = null;
+  var layer = null;
+  var lastIds = [];
+  var lastState = null;
+  var laidW = 0;
+  var laidH = 0;
+
+  var defs =
+    '<defs>' +
+      '<filter id="note-tint-grey" color-interpolation-filters="sRGB">' +
+        '<feColorMatrix type="matrix" values="0 0 0 0 0.42  0 0 0 0 0.45  0 0 0 0 0.50  0 0 0 1 0"/>' +
+      '</filter>' +
+      '<filter id="note-tint-green" color-interpolation-filters="sRGB">' +
+        '<feColorMatrix type="matrix" values="0 0 0 0 0.184  0 0 0 0 0.612  0 0 0 0 0.314  0 0 0 1 0"/>' +
+      '</filter>' +
+      '<filter id="note-tint-gold" color-interpolation-filters="sRGB">' +
+        '<feColorMatrix type="matrix" values="0 0 0 0 0.788  0 0 0 0 0.537  0 0 0 0 0.071  0 0 0 1 0"/>' +
+      '</filter>' +
+    '</defs>';
+
+  function staffInner() {
+    var x1 = STAFF_LEFT;
+    var x2 = STAFF_RIGHT;
+    var inner = defs;
+    if (grand) {
+      inner += brace(STAFF_TOP, lineY(GRAND_BASS_TOP, 4));
+      inner += staffLines(x1, x2, STAFF_TOP);
+      inner += clefGlyph('treble', STAFF_TOP);
+      inner += staffLines(x1, x2, GRAND_BASS_TOP);
+      inner += clefGlyph('bass', GRAND_BASS_TOP);
+    } else {
+      inner += staffLines(x1, x2, STAFF_TOP);
+      inner += clefGlyph(mode, STAFF_TOP);
+    }
+    return inner;
+  }
+
+  function paintFrame() {
+    var w = element.clientWidth;
+    if (w < 8) return;
+    laidW = w;
+    setLayout(w, 0, grand);
+    element.innerHTML =
+      '<svg class="pogo-staff" viewBox="0 0 ' + VIEW_W.toFixed(1) + ' ' + VIEW_H.toFixed(1) + '" preserveAspectRatio="xMidYMid meet" role="img" aria-hidden="true">' +
+        staffInner() +
+        '<g class="staff-note-layer"></g>' +
+      '</svg>';
+    svg = element.querySelector('.pogo-staff');
+    layer = element.querySelector('.staff-note-layer');
+    laidH = VIEW_H;
+    var panel = element.closest('.staff-panel') || element.parentElement;
+    if (panel && panel.style) {
+      panel.style.setProperty('--staff-aspect', VIEW_W.toFixed(1) + ' / ' + VIEW_H.toFixed(1));
+    }
+    try {
+      if (mode !== 'bass') snapTrebleClef(svg, STAFF_TOP);
+    } catch (err) {}
+  }
+
+  function placeClef() {
+    try {
+      if (!svg || mode === 'bass') return;
+      snapTrebleClef(svg, STAFF_TOP);
+    } catch (err) {}
+  }
+
+  function relayout() {
+    var w = element.clientWidth;
+    if (w < 8) return;
+    if (svg && Math.abs(w - laidW) < 1) return;
+    paintFrame();
+    if (lastIds.length) renderNotes(lastIds, lastState);
+  }
+
+  relayout();
+  if (typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(placeClef);
+    requestAnimationFrame(relayout);
+  }
+  if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+    document.fonts.ready.then(placeClef).catch(function () {});
+  }
+  if (typeof ResizeObserver === 'function') {
+    var resizeObs = new ResizeObserver(function () {
+      relayout();
+    });
+    resizeObs.observe(element);
+  } else {
+    window.addEventListener('resize', relayout);
+  }
+
+  function noteMarkup(noteId, cx, index, duration, showLetter) {
+    var note = getNote(noteId);
+    if (!note) return '';
+    var top = STAFF_TOP;
+    if (grand) top = note.clef === 'bass' ? GRAND_BASS_TOP : STAFF_TOP;
+    var y = noteY(note, top);
+    var stemUp = y >= lineY(top, 2);
+    var extra = '';
+    if (note.clef === 'treble' && note.letter === 'C') extra += ledger(0, 0);
+    if (note.clef === 'bass' && note.stepsFromC >= 6) extra += ledger(0, 0);
+    return noteSvg(cx, y, stemUp, index, extra, duration || 'quarter', showLetter === false ? '' : note.letter, noteId);
+  }
+
+  function noteAt(index) {
+    if (!layer) return null;
+    return layer.querySelector('.staff-note[data-index="' + index + '"]') || layer.querySelectorAll('.staff-note')[index] || null;
+  }
+
+  function renderNotes(noteIds, state) {
+    if (!layer) return;
+    var ids = noteIds || [];
+    var xs = noteXs(ids.length);
+    var durations = (state && state.durations) || [];
+    var fallback = (state && state.duration) || 'quarter';
+    var html = '';
+    for (var i = 0; i < ids.length; i += 1) {
+      html += noteMarkup(ids[i], xs[i], i, durations[i] || fallback, showLetterAt(state, i));
+    }
+    layer.innerHTML = html;
+    layer.classList.toggle('has-many', ids.length > 1);
+    var current = state && typeof state.current === 'number' ? state.current : 0;
+    var doneCount = state && typeof state.doneCount === 'number' ? state.doneCount : 0;
+    layer.querySelectorAll('.staff-note').forEach(function (el, index) {
+      el.classList.toggle('is-done', index < doneCount);
+      el.classList.toggle('is-current', index === current && index >= doneCount);
+    });
+  }
+
+  function showNotes(noteIds, state) {
+    lastIds = noteIds || [];
+    lastState = state || null;
+    renderNotes(lastIds, lastState);
+  }
+
+  function show(noteId) {
+    if (!noteId) {
+      lastIds = [];
+      lastState = null;
+      if (!layer) return;
+      layer.innerHTML = '';
+      layer.classList.remove('has-many');
+      return;
+    }
+    showNotes([noteId]);
+  }
+
+  function setCurrent(index) {
+    if (!layer) return;
+    layer.querySelectorAll('.staff-note').forEach(function (el, i) {
+      var done = el.classList.contains('is-done');
+      el.classList.toggle('is-current', i === index && !done);
+    });
+  }
+
+  function markDone(index) {
+    var el = noteAt(index);
+    if (!el) return;
+    el.classList.add('is-done');
+    el.classList.remove('is-current');
+  }
+
+  function replayClass(node, className) {
+    if (!node) return;
+    node.classList.remove(className);
+    void node.getBoundingClientRect();
+    node.classList.add(className);
+  }
+
+  function flashCorrect(index) {
+    if (!layer) return;
+    var el = typeof index === 'number' ? noteAt(index) : layer.querySelector('.staff-note.is-current') || layer.querySelector('.staff-note');
+    replayClass(el, 'is-correct');
+  }
+
+  function flashHear() {
+    if (!layer) return;
+    var el = layer.querySelector('.staff-note.is-current') || layer.querySelector('.staff-note');
+    replayClass(el, 'is-hearing');
+  }
+
+  function clear() {
+    lastIds = [];
+    lastState = null;
+    if (!layer) return;
+    layer.innerHTML = '';
+    layer.classList.remove('has-many');
+  }
+
+  return {
+    show: show,
+    showNotes: showNotes,
+    setCurrent: setCurrent,
+    markDone: markDone,
+    flashCorrect: flashCorrect,
+    flashHear: flashHear,
+    clear: clear
+  };
+}

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#a7e4f5">
+  <title>Lesson - Piano Pogo</title>
+  <base href="/">
+  <link rel="preload" href="assets/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Fredoka:wght@500;600;700;800&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="assets/logo.png">
+  <link rel="stylesheet" href="assets/app.css?v=55">
+  <link rel="stylesheet" href="assets/lesson.css?v=72">
+  <script src="assets/nav.js?v=37" defer></script>
+</head>
+<body>
+  <div class="app-bg" aria-hidden="true"></div>
+  <div class="app-screen lesson-page">
+    <div id="nav-mount" data-active="learn">
+      <header class="topbar" id="pogo-topbar">
+        <a class="brand" href="/learn" data-nav="learn" aria-label="Piano Pogo">
+          <span class="brand-cloud" aria-hidden="true"></span>
+          <img class="brand-logo" src="/assets/logo.png" alt="Piano Pogo" fetchpriority="high">
+        </a>
+        <nav class="main-nav is-lesson" id="site-menu" aria-label="Lesson progress">
+          <h1 class="lesson-hud-title" data-hud-title></h1>
+          <ol class="lesson-steps" data-progress-steps></ol>
+        </nav>
+        <nav class="account-nav" aria-label="Account">
+          <span class="coins" aria-label="245 coins">
+            <span class="coins-icon" aria-hidden="true">
+              <img src="/assets/Coin.png" alt="" width="28" height="28">
+            </span>
+            <span class="nav-label">245</span>
+          </span>
+          <a class="settings" href="/settings" data-nav="settings" aria-label="Settings">
+            <span class="settings-icon" aria-hidden="true">
+              <img src="/assets/Settings.png" alt="" width="26" height="26">
+            </span>
+          <span class="nav-label">Settings</span>
+          </a>
+        </nav>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu">
+          <span class="nav-toggle-bars" aria-hidden="true">
+            <svg viewBox="0 0 18 14" width="18" height="14" focusable="false">
+              <rect width="18" height="2" y="0" rx="1"></rect>
+              <rect width="18" height="2" y="6" rx="1"></rect>
+              <rect width="18" height="2" y="12" rx="1"></rect>
+            </svg>
+          </span>
+        </button>
+      </header>
+    </div>
+
+    <div id="page-root" data-page="lesson">
+      <main class="lesson-main">
+        <section class="lesson-card" data-play-card>
+          <button type="button" class="intro-help-btn" data-intro-help hidden aria-label="Show the placing notes tutorial again">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9.4"></circle>
+              <path d="M9.4 9.3a2.6 2.6 0 1 1 3.7 2.4c-.8.4-1.3 1-1.3 1.9v.4"></path>
+              <circle cx="12" cy="16.8" r="0.15" fill="currentColor" stroke-width="1.6"></circle>
+            </svg>
+            <span>Help</span>
+          </button>
+          <div class="lesson-card-inner">
+            <h2 class="lesson-card-title">
+              <span data-card-title>Find C</span>
+            </h2>
+            <p class="lesson-help" data-help>Let's listen to the note C and find it on the piano.</p>
+
+            <div class="staff-row">
+              <div class="staff-panel">
+                <div class="staff-host" data-staff-host></div>
+              </div>
+              <div class="staff-nudge" data-staff-nudge hidden aria-hidden="true">
+                <button class="nudge-btn" type="button" data-nudge-up aria-label="Move note up">
+                  <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 14.5 12 8.5l6 6"></path>
+                  </svg>
+                </button>
+                <button class="nudge-btn" type="button" data-nudge-down aria-label="Move note down">
+                  <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 9.5 12 15.5l6-6"></path>
+                  </svg>
+                </button>
+                <button class="nudge-btn is-check" type="button" data-nudge-check aria-label="Place this note">
+                  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5.5 12.5 10 17l8.5-9"></path>
+                  </svg>
+                  <span>Place</span>
+                </button>
+              </div>
+            </div>
+            <div class="piano-host" data-piano-host></div>
+
+            <div class="lesson-listen-row">
+              <button class="hear-btn" type="button" data-hear>
+                <span class="hear-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 10v4h3l5 4V6L7 10H4Z"></path>
+                    <path d="M16 9.5a4 4 0 0 1 0 5"></path>
+                    <path d="M18.2 7.2a7 7 0 0 1 0 9.6"></path>
+                  </svg>
+                </span>
+                <span data-hear-label>Hear C</span>
+              </button>
+              <p class="hear-hint" data-hear-hint>Tap to listen to the note C!</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="lesson-card lesson-complete" data-complete-card hidden aria-hidden="true" tabindex="-1">
+          <div class="complete-badge" aria-hidden="true">
+            <img src="assets/complete-check.png" alt="">
+          </div>
+          <p class="complete-kicker" data-complete-kicker>Lesson 1 of 6 complete</p>
+          <h2>Lesson Complete!</h2>
+          <p class="complete-message" data-complete-message>You learned middle C!</p>
+          <div class="complete-stars" data-stars aria-label="3 of 3 stars"></div>
+          <div class="complete-coins">
+            <img src="assets/Coin.png" alt="" width="28" height="28">
+            <span data-coins>+10 coins</span>
+          </div>
+          <button class="complete-replay" type="button" data-replay>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 2.6-6.3"></path>
+              <path d="M3 4v5h5"></path>
+            </svg>
+            <span>Replay</span>
+          </button>
+          <p class="complete-continue-hint">Click the panel or press a key to continue</p>
+        </section>
+      </main>
+    </div>
+
+    <div class="intro-modal" data-intro-modal hidden aria-hidden="true">
+      <div class="intro-modal-backdrop"></div>
+      <div class="intro-modal-card" data-intro-card role="dialog" aria-modal="true" aria-labelledby="intro-title">
+        <h2 id="intro-title">Place the Note</h2>
+        <p>Click the arrows to move the note.</p>
+        <div class="intro-demo" data-intro-demo aria-hidden="true">
+          <div class="intro-staff-col">
+            <span class="intro-note-label" data-intro-note-label>C</span>
+            <div class="staff-panel intro-staff-panel">
+              <div class="staff-host" data-intro-staff-host></div>
+            </div>
+          </div>
+          <div class="intro-nudge">
+            <span class="nudge-btn intro-nudge-btn" data-intro-up aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14.5 12 8.5l6 6"></path></svg>
+            </span>
+            <span class="nudge-btn intro-nudge-btn" data-intro-down aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5 12 15.5l6-6"></path></svg>
+            </span>
+            <span class="nudge-btn is-check intro-nudge-btn" data-intro-check aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5 10 17l8.5-9"></path></svg>
+            </span>
+          </div>
+        </div>
+        <button type="button" class="intro-modal-start" data-intro-start disabled>Let's Go!</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

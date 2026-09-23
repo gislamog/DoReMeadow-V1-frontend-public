@@ -4,22 +4,103 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#a7e4f5">
-  <title>Learn — Piano Pogo</title>
-  <base href="/piano-pogo/">
+  <title>Learn - Piano Pogo</title>
+  <base href="/">
+  <link rel="preload" href="assets/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/app.css?v=8">
-  <link rel="stylesheet" href="assets/learn.css?v=50">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Fredoka:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="assets/logo.png">
+  <link rel="stylesheet" href="assets/app.css?v=55">
+  <script src="assets/nav.js?v=37" defer></script>
+  <link rel="stylesheet" href="assets/learn.css?v=97">
 </head>
 <body>
+  <div class="app-bg" aria-hidden="true"></div>
   <div class="app-screen learn-page">
+    <div id="nav-mount" data-active="learn">
+      <header class="topbar" id="pogo-topbar">
+        <a class="brand" href="/learn" data-nav="learn" aria-label="Piano Pogo">
+          <span class="brand-cloud" aria-hidden="true"></span>
+          <img class="brand-logo" src="/assets/logo.png" alt="Piano Pogo" fetchpriority="high">
+        </a>
+        <nav class="main-nav" id="site-menu" aria-label="Main navigation">
+          <a href="/learn" data-nav="learn">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M3.2 10.1 12 5.4l8.8 4.7-8.8 4.7-8.8-4.7Z" fill="#F6C445" stroke="#E2A61F" stroke-width="1.2" stroke-linejoin="round"/><path d="M7.2 12.2v4.4c0 1.35 2.15 2.45 4.8 2.45s4.8-1.1 4.8-2.45v-4.4" stroke="#E2A61F" stroke-width="1.7" stroke-linecap="round"/><path d="M20.6 10.6v4.8" stroke="#E2A61F" stroke-width="1.7" stroke-linecap="round"/><circle cx="20.6" cy="16.4" r="1.25" fill="#F6C445" stroke="#E2A61F" stroke-width="1"/></svg>
+            </span>
+            <span class="nav-label">Learn</span>
+          </a>
+          <a href="/games" data-nav="games">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M7.2 6.8h9.6a5.3 5.3 0 0 1 5.2 6.4l-.35 1.7A3.3 3.3 0 0 1 18.5 18a3.2 3.2 0 0 1-2.5-1.15L14.4 15a2.3 2.3 0 0 0-1.7-.75h-1.4A2.3 2.3 0 0 0 9.6 15l-1.6 1.85A3.2 3.2 0 0 1 5.5 18a3.3 3.3 0 0 1-3.15-3.1l-.35-1.7A5.3 5.3 0 0 1 7.2 6.8Z" fill="#5AA7EA" stroke="#2F86C8" stroke-width="1.15"/><path d="M7.3 10.4v3.2M5.7 12h3.2" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="15.35" cy="10.55" r="1.15" fill="#F45B6C"/><circle cx="17.7" cy="12.7" r="1.15" fill="#F6D24A"/></svg>
+            </span>
+            <span class="nav-label">Games</span>
+          </a>
+          <a href="/songs" data-nav="songs">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M9.4 18.6V7.1L19.2 5v9.8" stroke="#E2A61F" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.4" cy="18.6" r="2.45" fill="#F6C445" stroke="#E2A61F" stroke-width="1.1"/><circle cx="19.2" cy="14.8" r="2.45" fill="#F6C445" stroke="#E2A61F" stroke-width="1.1"/></svg>
+            </span>
+            <span class="nav-label">Songs</span>
+          </a>
+          <a href="/store" data-nav="store">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4.2 10.2h15.6V20a1.2 1.2 0 0 1-1.2 1.2H5.4A1.2 1.2 0 0 1 4.2 20V10.2Z" fill="#E85D4C"/><path d="M3.4 6.4h17.2l1.1 3.8H2.3L3.4 6.4Z" fill="#F6C445" stroke="#E2A61F" stroke-width="1" stroke-linejoin="round"/><path d="M10 21.2v-6.2h4v6.2" fill="#fff"/></svg>
+            </span>
+            <span class="nav-label">Store</span>
+          </a>
+          <a href="/home" data-nav="home">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4 11.4 12 4.2l8 7.2V20a1.2 1.2 0 0 1-1.2 1.2h-5.1v-6.2h-3.4v6.2H5.2A1.2 1.2 0 0 1 4 20v-8.6Z" fill="#5AA7EA" stroke="#2F86C8" stroke-width="1.1" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="nav-label">Home</span>
+          </a>
+        </nav>
+        <nav class="account-nav" aria-label="Account">
+          <span class="coins" aria-label="245 coins">
+            <span class="coins-icon" aria-hidden="true">
+              <img src="/assets/Coin.png" alt="" width="28" height="28">
+            </span>
+            <span class="nav-label">245</span>
+          </span>
+          <a class="settings" href="/settings" data-nav="settings" aria-label="Settings">
+            <span class="settings-icon" aria-hidden="true">
+              <img src="/assets/Settings.png" alt="" width="26" height="26">
+            </span>
+          <span class="nav-label">Settings</span>
+          </a>
+        </nav>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu">
+          <span class="nav-toggle-bars" aria-hidden="true">
+            <svg viewBox="0 0 18 14" width="18" height="14" focusable="false">
+              <rect width="18" height="2" y="0" rx="1"></rect>
+              <rect width="18" height="2" y="6" rx="1"></rect>
+              <rect width="18" height="2" y="12" rx="1"></rect>
+            </svg>
+          </span>
+        </button>
+      </header>
+    </div>
+    <div id="page-root" data-page="learn">
+    <svg class="learn-texture-defs" aria-hidden="true" width="0" height="0" focusable="false">
+      <defs>
+        <filter id="dash-paper" x="-4%" y="-80%" width="108%" height="260%" filterUnits="objectBoundingBox" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="2" seed="2" result="blotch"/>
+          <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="3" seed="8" result="fiber"/>
+          <feBlend in="blotch" in2="fiber" mode="multiply" result="raw"/>
+          <feColorMatrix in="raw" type="saturate" values="0" result="gray"/>
+          <feComponentTransfer in="gray" result="grain">
+            <feFuncR type="linear" slope="0.5" intercept="0.5"/>
+            <feFuncG type="linear" slope="0.5" intercept="0.5"/>
+            <feFuncB type="linear" slope="0.5" intercept="0.5"/>
+            <feFuncA type="linear" slope="0" intercept="1"/>
+          </feComponentTransfer>
+          <feBlend in="SourceGraphic" in2="grain" mode="multiply" result="painted"/>
+          <feComposite in="painted" in2="SourceGraphic" operator="in"/>
+        </filter>
+      </defs>
+    </svg>
     <div class="learn-decor" aria-hidden="true">
-      <div class="learn-bg-stack">
-        <img class="learn-bg-slice learn-bg-top" src="assets/learn-bg.png" alt="">
-        <img class="learn-bg-slice learn-bg-mid" src="assets/learn-bg-2.png" alt="">
-        <img class="learn-bg-slice learn-bg-bot" src="assets/learn-bg-3.png" alt="">
-      </div>
       <span class="hill hill-left"></span>
       <span class="hill hill-right"></span>
       <span class="float-note note-sky-1">♪</span>
@@ -36,17 +117,19 @@
       <aside class="wood-sign sign-right-1">Good<br>Notes<br>Ahead!</aside>
       <aside class="wood-sign sign-right-2">Amazing<br>musicians<br>start here!</aside>
     </div>
-    <div id="nav-mount" data-active="learn"></div>
-
     <main class="learn-main">
       <div class="learn-intro">
         <div class="learn-heading">
-          <h1>Learn <span class="sparkle" aria-hidden="true">✦</span></h1>
+          <div class="page-title-lockup">
+            <img class="title-spark title-spark-left" src="assets/title-left-sparks.png" alt="" aria-hidden="true">
+            <h1 class="page-title">Learn</h1>
+            <img class="title-spark title-spark-right" src="assets/title-right-sparks.png" alt="" aria-hidden="true">
+          </div>
           <p>Follow the roadmap and complete lessons in order.</p>
         </div>
         <div class="streak-card">
-          <div class="streak-title"><span aria-hidden="true">🔥</span> 7 Day Streak!</div>
-          <p>Keep going!</p>
+          <div class="streak-title"><span class="streak-fire" aria-hidden="true">🔥</span><span class="streak-label">7 Day Streak!</span></div>
+          <p class="streak-msg">Keep going!</p>
           <div class="streak-days">
             <span class="streak-day done">M</span>
             <span class="streak-day done">T</span>
@@ -65,12 +148,12 @@
             <span class="big-note"></span>
           </div>
           <div class="section-copy">
-            <h2>Section 1: Meet the Notes</h2>
-            <p>Get to know the keys and their sounds!</p>
+            <h2>Section 1: Meet C, E, and G</h2>
+            <p>Get to know these keys and their sounds!</p>
           </div>
           <div class="section-progress">
-            <div class="progress-track"><div class="progress-fill" style="width: 50%"></div></div>
-            <span class="progress-label">3 / 6 complete</span>
+            <div class="progress-track"><div class="progress-fill fill-green" style="width: 0%"></div></div>
+            <span class="progress-label">0 / 10 complete</span>
             <button type="button" class="progress-chevron" aria-label="Toggle section lessons" aria-expanded="true"></button>
           </div>
         </div>
@@ -80,38 +163,49 @@
               <path class="squiggle-same" d=""></path>
               <path class="squiggle-wrap" d=""></path>
             </svg>
-            <div class="lesson-node done">
-              <span class="node-circle"><span class="node-icon">🎹</span><span class="check-mark" aria-hidden="true"></span></span>
-              <span class="node-stars" aria-hidden="true">★★★</span>
+            <a class="lesson-node locked" data-lesson="meet-c" href="/learn/meet-c">
+              <span class="node-circle"><span class="node-icon">🎹</span><span class="lock-badge" aria-hidden="true"></span></span>
               <span class="node-label">1. Meet C</span>
-            </div>
-            <div class="lesson-node done">
-              <span class="node-circle"><span class="node-icon">🎹</span><span class="check-mark" aria-hidden="true"></span></span>
-              <span class="node-stars" aria-hidden="true">★★★</span>
-              <span class="node-label">2. Meet D</span>
-            </div>
-            <div class="lesson-node done">
-              <span class="node-circle"><span class="node-icon">🎹</span><span class="check-mark" aria-hidden="true"></span></span>
-              <span class="node-stars" aria-hidden="true">★★★</span>
-              <span class="node-label">3. Meet E</span>
-            </div>
-            <div class="lesson-node current">
-              <span class="node-circle"><span class="node-icon">🎵</span></span>
-              <span class="node-label">4. Find C &amp; E</span>
-              <span class="current-tag">Current Lesson</span>
-            </div>
-            <div class="lesson-node locked">
+            </a>
+            <a class="lesson-node locked" data-lesson="meet-e" href="/learn/meet-e">
+              <span class="node-circle"><span class="node-icon">🎹</span><span class="lock-badge" aria-hidden="true"></span></span>
+              <span class="node-label">2. Meet E</span>
+            </a>
+            <a class="lesson-node locked" data-lesson="find-c-e" href="/learn/find-c-e">
               <span class="node-circle"><span class="node-icon">🎵</span><span class="lock-badge" aria-hidden="true"></span></span>
-              <span class="node-label">5. Find D &amp; F</span>
-            </div>
-            <div class="lesson-node locked">
+              <span class="node-label">3. Find C and E</span>
+            </a>
+            <a class="lesson-node locked" data-lesson="c-or-e" href="/learn/c-or-e">
+              <span class="node-circle"><span class="node-icon">🎵</span><span class="lock-badge" aria-hidden="true"></span></span>
+              <span class="node-label">4. C or E?</span>
+            </a>
+            <a class="lesson-node locked" data-lesson="copy-c-e" href="/learn/copy-c-e">
               <span class="node-circle"><span class="node-icon">🎶</span><span class="lock-badge" aria-hidden="true"></span></span>
-              <span class="node-label">6. Mini Song</span>
-            </div>
+              <span class="node-label">5. Copy C and E</span>
+            </a>
+            <a class="lesson-node locked" data-lesson="meet-g" href="/learn/meet-g">
+              <span class="node-circle"><span class="node-icon">🎹</span><span class="lock-badge" aria-hidden="true"></span></span>
+              <span class="node-label">6. Meet G</span>
+            </a>
+            <a class="lesson-node locked" data-lesson="find-c-e-g" href="/learn/find-c-e-g">
+              <span class="node-circle"><span class="node-icon">🎵</span><span class="lock-badge" aria-hidden="true"></span></span>
+              <span class="node-label">7. Find C, E, and G</span>
+            </a>
+            <a class="lesson-node locked" data-lesson="c-e-or-g" href="/learn/c-e-or-g">
+              <span class="node-circle"><span class="node-icon">🎵</span><span class="lock-badge" aria-hidden="true"></span></span>
+              <span class="node-label">8. C, E, or G?</span>
+            </a>
+            <a class="lesson-node locked" data-lesson="place-c-e-g" href="/learn/place-c-e-g">
+              <span class="node-circle"><span class="node-icon">🎶</span><span class="lock-badge" aria-hidden="true"></span></span>
+              <span class="node-label">9. Place C, E, and G</span>
+            </a>
+            <a class="lesson-node locked" data-lesson="copy-c-e-g" href="/learn/copy-c-e-g">
+              <span class="node-circle"><span class="node-icon">🎶</span><span class="lock-badge" aria-hidden="true"></span></span>
+              <span class="node-label">10. Copy C, E, and G</span>
+            </a>
           </div>
         </div>
       </section>
-
       <section class="lesson-section section-blue">
         <div class="section-header">
           <div class="section-notes" aria-hidden="true">
@@ -122,8 +216,8 @@
             <p>Build your skills with fun patterns!</p>
           </div>
           <div class="section-progress">
-            <div class="progress-track"><div class="progress-fill fill-blue" style="width: 17%"></div></div>
-            <span class="progress-label">1 / 6 complete</span>
+            <div class="progress-track"><div class="progress-fill fill-blue" style="width: 0%"></div></div>
+            <span class="progress-label">0 / 6 complete</span>
             <button type="button" class="progress-chevron" aria-label="Toggle section lessons" aria-expanded="true"></button>
           </div>
         </div>
@@ -133,15 +227,13 @@
               <path class="squiggle-same" d=""></path>
               <path class="squiggle-wrap" d=""></path>
             </svg>
-            <div class="lesson-node done">
-              <span class="node-circle"><span class="node-icon">👏</span><span class="check-mark" aria-hidden="true"></span></span>
-              <span class="node-stars" aria-hidden="true">★★★</span>
+            <div class="lesson-node locked">
+              <span class="node-circle"><span class="node-icon">👏</span><span class="lock-badge" aria-hidden="true"></span></span>
               <span class="node-label">1. Step or Skip</span>
             </div>
-            <div class="lesson-node current">
-              <span class="node-circle"><span class="node-icon">🎵</span></span>
+            <div class="lesson-node locked">
+              <span class="node-circle"><span class="node-icon">🎵</span><span class="lock-badge" aria-hidden="true"></span></span>
               <span class="node-label">2. Follow the Beat</span>
-              <span class="current-tag">Current Lesson</span>
             </div>
             <div class="lesson-node locked">
               <span class="node-circle"><span class="node-icon">🎶</span><span class="lock-badge" aria-hidden="true"></span></span>
@@ -162,7 +254,6 @@
           </div>
         </div>
       </section>
-
       <section class="lesson-section section-purple">
         <div class="section-header">
           <div class="section-notes" aria-hidden="true">
@@ -211,7 +302,6 @@
           </div>
         </div>
       </section>
-
       <section class="lesson-section section-peach">
         <div class="section-header">
           <div class="section-notes" aria-hidden="true">
@@ -260,9 +350,222 @@
           </div>
         </div>
       </section>
+      <section class="lesson-section section-sun">
+        <div class="section-header">
+          <div class="section-notes" aria-hidden="true">
+            <span class="big-note"></span>
+          </div>
+          <div class="section-copy">
+            <h2>Section 5: Songs &amp; Stories</h2>
+            <p>Play along and make music your own!</p>
+          </div>
+          <div class="section-progress">
+            <div class="progress-track"><div class="progress-fill fill-sun" style="width: 0%"></div></div>
+            <span class="progress-label">0 / 6 complete</span>
+            <button type="button" class="progress-chevron" aria-label="Toggle section lessons" aria-expanded="true"></button>
+          </div>
+        </div>
+        <div class="lesson-track">
+          <div class="lesson-row">
+            <svg class="lesson-squiggle" viewBox="0 0 720 48" preserveAspectRatio="none" aria-hidden="true">
+              <path class="squiggle-same" d=""></path>
+              <path class="squiggle-wrap" d=""></path>
+            </svg>
+            <div class="lesson-node locked">
+              <span class="node-circle"><span class="node-icon">🎵</span><span class="lock-badge" aria-hidden="true"></span></span>
+              <span class="node-label">1. Story Song</span>
+            </div>
+            <div class="lesson-node locked">
+              <span class="node-circle"><span class="node-icon">🎶</span><span class="lock-badge" aria-hidden="true"></span></span>
+              <span class="node-label">2. Echo Play</span>
+            </div>
+            <div class="lesson-node locked">
+              <span class="node-circle"><span class="node-icon">🎹</span><span class="lock-badge" aria-hidden="true"></span></span>
+              <span class="node-label">3. Soft &amp; Loud</span>
+            </div>
+            <div class="lesson-node locked">
+              <span class="node-circle"><span class="node-icon">⭐</span><span class="lock-badge" aria-hidden="true"></span></span>
+              <span class="node-label">4. Fast &amp; Slow</span>
+            </div>
+            <div class="lesson-node locked">
+              <span class="node-circle"><span class="node-icon">🎼</span><span class="lock-badge" aria-hidden="true"></span></span>
+              <span class="node-label">5. Duet Time</span>
+            </div>
+            <div class="lesson-node locked">
+              <span class="node-circle"><span class="node-icon">🏆</span><span class="lock-badge" aria-hidden="true"></span></span>
+              <span class="node-label">6. Finale</span>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="lesson-section section-mint">
+        <div class="section-header">
+          <div class="section-notes" aria-hidden="true">
+            <span class="big-note"></span>
+          </div>
+          <div class="section-copy">
+            <h2>Section 6: Challenge Mode</h2>
+            <p>Stretch your skills with tougher tunes!</p>
+          </div>
+          <div class="section-progress">
+            <div class="progress-track"><div class="progress-fill fill-mint" style="width: 0%"></div></div>
+            <span class="progress-label">0 / 6 complete</span>
+            <button type="button" class="progress-chevron" aria-label="Toggle section lessons" aria-expanded="true"></button>
+          </div>
+        </div>
+        <div class="lesson-track">
+          <div class="lesson-row">
+            <svg class="lesson-squiggle" viewBox="0 0 720 48" preserveAspectRatio="none" aria-hidden="true">
+              <path class="squiggle-same" d=""></path>
+              <path class="squiggle-wrap" d=""></path>
+            </svg>
+            <div class="lesson-node locked">
+              <span class="node-circle"><span class="node-icon">🎵</span><span class="lock-badge" aria-hidden="true"></span></span>
+              <span class="node-label">1. Speed Run</span>
+            </div>
+            <div class="lesson-node locked">
+              <span class="node-circle"><span class="node-icon">🎶</span><span class="lock-badge" aria-hidden="true"></span></span>
+              <span class="node-label">2. Memory Match</span>
+            </div>
+            <div class="lesson-node locked">
+              <span class="node-circle"><span class="node-icon">🎹</span><span class="lock-badge" aria-hidden="true"></span></span>
+              <span class="node-label">3. Hands Together</span>
+            </div>
+            <div class="lesson-node locked">
+              <span class="node-circle"><span class="node-icon">⭐</span><span class="lock-badge" aria-hidden="true"></span></span>
+              <span class="node-label">4. Tricky Timing</span>
+            </div>
+            <div class="lesson-node locked">
+              <span class="node-circle"><span class="node-icon">🎼</span><span class="lock-badge" aria-hidden="true"></span></span>
+              <span class="node-label">5. Boss Song</span>
+            </div>
+            <div class="lesson-node locked">
+              <span class="node-circle"><span class="node-icon">🏆</span><span class="lock-badge" aria-hidden="true"></span></span>
+              <span class="node-label">6. Master Badge</span>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="lesson-section section-sand">
+        <div class="section-header">
+          <div class="section-notes" aria-hidden="true">
+            <span class="big-note"></span>
+          </div>
+          <div class="section-copy">
+            <h2>Section 7: Creative Play</h2>
+            <p>Improvise, invent, and make it yours!</p>
+          </div>
+          <div class="section-progress">
+            <div class="progress-track"><div class="progress-fill fill-sand" style="width: 0%"></div></div>
+            <span class="progress-label">0 / 6 complete</span>
+            <button type="button" class="progress-chevron" aria-label="Toggle section lessons" aria-expanded="true"></button>
+          </div>
+        </div>
+        <div class="lesson-track">
+          <div class="lesson-row">
+            <svg class="lesson-squiggle" viewBox="0 0 720 48" preserveAspectRatio="none" aria-hidden="true">
+              <path class="squiggle-same" d=""></path>
+              <path class="squiggle-wrap" d=""></path>
+            </svg>
+            <div class="lesson-node locked">
+              <span class="node-circle"><span class="node-icon">🎵</span><span class="lock-badge" aria-hidden="true"></span></span>
+              <span class="node-label">1. Free Play</span>
+            </div>
+            <div class="lesson-node locked">
+              <span class="node-circle"><span class="node-icon">🎶</span><span class="lock-badge" aria-hidden="true"></span></span>
+              <span class="node-label">2. Make a Melody</span>
+            </div>
+            <div class="lesson-node locked">
+              <span class="node-circle"><span class="node-icon">🎹</span><span class="lock-badge" aria-hidden="true"></span></span>
+              <span class="node-label">3. Mood Music</span>
+            </div>
+            <div class="lesson-node locked">
+              <span class="node-circle"><span class="node-icon">⭐</span><span class="lock-badge" aria-hidden="true"></span></span>
+              <span class="node-label">4. Add Harmony</span>
+            </div>
+            <div class="lesson-node locked">
+              <span class="node-circle"><span class="node-icon">🎼</span><span class="lock-badge" aria-hidden="true"></span></span>
+              <span class="node-label">5. Your Arrangement</span>
+            </div>
+            <div class="lesson-node locked">
+              <span class="node-circle"><span class="node-icon">🏆</span><span class="lock-badge" aria-hidden="true"></span></span>
+              <span class="node-label">6. Composer Badge</span>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="lesson-section section-amber">
+        <div class="section-header">
+          <div class="section-notes" aria-hidden="true">
+            <span class="big-note"></span>
+          </div>
+          <div class="section-copy">
+            <h2>Section 8: Ensemble Fun</h2>
+            <p>Play with friends and share the stage!</p>
+          </div>
+          <div class="section-progress">
+            <div class="progress-track"><div class="progress-fill fill-amber" style="width: 0%"></div></div>
+            <span class="progress-label">0 / 6 complete</span>
+            <button type="button" class="progress-chevron" aria-label="Toggle section lessons" aria-expanded="true"></button>
+          </div>
+        </div>
+        <div class="lesson-track">
+          <div class="lesson-row">
+            <svg class="lesson-squiggle" viewBox="0 0 720 48" preserveAspectRatio="none" aria-hidden="true">
+              <path class="squiggle-same" d=""></path>
+              <path class="squiggle-wrap" d=""></path>
+            </svg>
+            <div class="lesson-node locked">
+              <span class="node-circle"><span class="node-icon">🎵</span><span class="lock-badge" aria-hidden="true"></span></span>
+              <span class="node-label">1. Call &amp; Response</span>
+            </div>
+            <div class="lesson-node locked">
+              <span class="node-circle"><span class="node-icon">🎶</span><span class="lock-badge" aria-hidden="true"></span></span>
+              <span class="node-label">2. Partner Parts</span>
+            </div>
+            <div class="lesson-node locked">
+              <span class="node-circle"><span class="node-icon">🎹</span><span class="lock-badge" aria-hidden="true"></span></span>
+              <span class="node-label">3. Layer Up</span>
+            </div>
+            <div class="lesson-node locked">
+              <span class="node-circle"><span class="node-icon">⭐</span><span class="lock-badge" aria-hidden="true"></span></span>
+              <span class="node-label">4. Group Groove</span>
+            </div>
+            <div class="lesson-node locked">
+              <span class="node-circle"><span class="node-icon">🎼</span><span class="lock-badge" aria-hidden="true"></span></span>
+              <span class="node-label">5. Band Practice</span>
+            </div>
+            <div class="lesson-node locked">
+              <span class="node-circle"><span class="node-icon">🏆</span><span class="lock-badge" aria-hidden="true"></span></span>
+              <span class="node-label">6. Ensemble Badge</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
     </main>
+    <div class="unlock-modal" data-unlock-modal hidden aria-hidden="true">
+      <div class="unlock-modal-backdrop" data-unlock-dismiss></div>
+      <div class="unlock-modal-card" role="dialog" aria-modal="true" aria-labelledby="unlock-title">
+        <button class="unlock-modal-close" type="button" data-unlock-dismiss aria-label="Close">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18"></path>
+          </svg>
+        </button>
+        <div class="unlock-modal-icon" aria-hidden="true">
+          <span class="unlock-modal-sparks unlock-modal-sparks-left"></span>
+          <span class="unlock-modal-lock"></span>
+          <span class="unlock-modal-sparks unlock-modal-sparks-right"></span>
+        </div>
+        <h2 id="unlock-title">Unlock lesson?</h2>
+        <p>We recommend completing the previous lessons first.</p>
+        <div class="unlock-modal-actions">
+          <button type="button" class="unlock-btn-back" data-unlock-dismiss>Go Back</button>
+          <button type="button" class="unlock-btn-go" data-unlock-confirm>Unlock</button>
+        </div>
+      </div>
+    </div>
+    </div>
   </div>
-  <script src="assets/nav.js?v=5"></script>
-  <script src="assets/learn.js?v=7"></script>
 </body>
 </html>

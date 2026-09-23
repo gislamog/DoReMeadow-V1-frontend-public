@@ -5,25 +5,212 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#a7e4f5">
   <title>Games — Piano Pogo</title>
-  <base href="/piano-pogo/">
+  <base href="/">
+  <link rel="preload" href="assets/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/app.css?v=8">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Fredoka:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/app.css?v=55">
+  <link rel="stylesheet" href="assets/games.css?v=5">
+  <script src="assets/nav.js?v=31" defer></script>
 </head>
 <body>
-  <div class="app-screen">
-    <div id="nav-mount" data-active="games"></div>
-
-    <main class="learn-main">
-      <div class="learn-intro">
+  <div class="app-bg" aria-hidden="true"></div>
+  <div class="app-screen games-page">
+    <div id="nav-mount" data-active="games">
+              <header class="topbar" id="pogo-topbar">
+          <a class="brand" href="/learn" data-nav="learn" aria-label="Piano Pogo">
+            <span class="brand-cloud" aria-hidden="true"></span>
+            <img class="brand-logo" src="/assets/logo.png" alt="Piano Pogo" fetchpriority="high">
+          </a>
+          <nav class="main-nav" id="site-menu" aria-label="Main navigation">
+            <a href="/learn" data-nav="learn">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M3.2 10.1 12 5.4l8.8 4.7-8.8 4.7-8.8-4.7Z" fill="#F6C445" stroke="#E2A61F" stroke-width="1.2" stroke-linejoin="round"/><path d="M7.2 12.2v4.4c0 1.35 2.15 2.45 4.8 2.45s4.8-1.1 4.8-2.45v-4.4" stroke="#E2A61F" stroke-width="1.7" stroke-linecap="round"/><path d="M20.6 10.6v4.8" stroke="#E2A61F" stroke-width="1.7" stroke-linecap="round"/><circle cx="20.6" cy="16.4" r="1.25" fill="#F6C445" stroke="#E2A61F" stroke-width="1"/></svg>
+              </span>
+              <span class="nav-label">Learn</span>
+            </a>
+            <a href="/games" data-nav="games">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M7.2 6.8h9.6a5.3 5.3 0 0 1 5.2 6.4l-.35 1.7A3.3 3.3 0 0 1 18.5 18a3.2 3.2 0 0 1-2.5-1.15L14.4 15a2.3 2.3 0 0 0-1.7-.75h-1.4A2.3 2.3 0 0 0 9.6 15l-1.6 1.85A3.2 3.2 0 0 1 5.5 18a3.3 3.3 0 0 1-3.15-3.1l-.35-1.7A5.3 5.3 0 0 1 7.2 6.8Z" fill="#5AA7EA" stroke="#2F86C8" stroke-width="1.15"/><path d="M7.3 10.4v3.2M5.7 12h3.2" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="15.35" cy="10.55" r="1.15" fill="#F45B6C"/><circle cx="17.7" cy="12.7" r="1.15" fill="#F6D24A"/></svg>
+              </span>
+              <span class="nav-label">Games</span>
+            </a>
+            <a href="/songs" data-nav="songs">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M9.4 18.6V7.1L19.2 5v9.8" stroke="#E2A61F" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.4" cy="18.6" r="2.45" fill="#F6C445" stroke="#E2A61F" stroke-width="1.1"/><circle cx="19.2" cy="14.8" r="2.45" fill="#F6C445" stroke="#E2A61F" stroke-width="1.1"/></svg>
+              </span>
+              <span class="nav-label">Songs</span>
+            </a>
+            <a href="/store" data-nav="store">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M4.2 10.2h15.6V20a1.2 1.2 0 0 1-1.2 1.2H5.4A1.2 1.2 0 0 1 4.2 20V10.2Z" fill="#E85D4C"/><path d="M3.4 6.4h17.2l1.1 3.8H2.3L3.4 6.4Z" fill="#F6C445" stroke="#E2A61F" stroke-width="1" stroke-linejoin="round"/><path d="M10 21.2v-6.2h4v6.2" fill="#fff"/></svg>
+              </span>
+              <span class="nav-label">Store</span>
+            </a>
+            <a href="/home" data-nav="home">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M4 11.4 12 4.2l8 7.2V20a1.2 1.2 0 0 1-1.2 1.2h-5.1v-6.2h-3.4v6.2H5.2A1.2 1.2 0 0 1 4 20v-8.6Z" fill="#5AA7EA" stroke="#2F86C8" stroke-width="1.1" stroke-linejoin="round"/></svg>
+              </span>
+              <span class="nav-label">Home</span>
+            </a>
+          </nav>
+          <nav class="account-nav" aria-label="Account">
+            <span class="coins" aria-label="245 coins">
+              <span class="coins-icon" aria-hidden="true">
+                <img src="/assets/Coin.png" alt="" width="28" height="28">
+              </span>
+              <span class="nav-label">245</span>
+            </span>
+            <a class="settings" href="/settings" data-nav="settings" aria-label="Settings">
+              <span class="settings-icon" aria-hidden="true">
+                <img src="/assets/Settings.png" alt="" width="26" height="26">
+              </span>
+            <span class="nav-label">Settings</span>
+            </a>
+          </nav>
+          <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu">
+            <span class="nav-toggle-bars" aria-hidden="true">
+              <svg viewBox="0 0 18 14" width="18" height="14" focusable="false">
+                <rect width="18" height="2" y="0" rx="1"></rect>
+                <rect width="18" height="2" y="6" rx="1"></rect>
+                <rect width="18" height="2" y="12" rx="1"></rect>
+              </svg>
+            </span>
+          </button>
+        </header>
+    </div>
+    <div id="page-root" data-page="games">
+    <main class="games-main">
+      <div class="games-intro learn-intro">
         <div class="learn-heading">
-          <h1>Games <span class="sparkle" aria-hidden="true">✦</span></h1>
-          <p>Coming soon!</p>
+          <div class="page-title-lockup">
+            <img class="title-spark title-spark-left" src="assets/title-left-sparks.png" alt="" aria-hidden="true">
+            <h1 class="page-title">Games</h1>
+            <img class="title-spark title-spark-right" src="assets/title-right-sparks.png" alt="" aria-hidden="true">
+          </div>
+          <p>Play until your hearts run out. Try to beat your best score.</p>
         </div>
       </div>
+
+      <section class="games-daily" aria-label="Daily Challenge">
+        <div class="games-daily-trophy" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="30" height="30" focusable="false">
+            <path d="M8 6h16v4c0 5.2-3.4 9-8 9s-8-3.8-8-9V6Z" fill="#F6C445" stroke="#D89A12" stroke-width="1.4" stroke-linejoin="round"/>
+            <path d="M10 6H6.5A3.5 3.5 0 0 0 6.5 13H8" fill="none" stroke="#D89A12" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M22 6h3.5A3.5 3.5 0 0 1 25.5 13H24" fill="none" stroke="#D89A12" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M14 19v3.2c0 1.2-1.4 2.2-2.8 2.5h9.6c-1.4-.3-2.8-1.3-2.8-2.5V19" fill="#E2A61F"/>
+            <rect x="10.5" y="24.5" width="11" height="3.2" rx="1.4" fill="#F6C445" stroke="#D89A12" stroke-width="1.1"/>
+          </svg>
+        </div>
+        <div class="games-daily-copy">
+          <h2>Daily Challenge</h2>
+          <p>Play today’s challenge and earn extra coins!</p>
+        </div>
+        <div class="games-daily-progress">
+          <div class="games-daily-goal">
+            <span class="games-daily-goal-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="16" height="16" focusable="false">
+                <path d="M8 15.2V5.2L16 3.5v8.2" fill="none" stroke="#3d8bfd" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="8" cy="15.2" r="2.2" fill="#3d8bfd"/>
+                <circle cx="16" cy="11.7" r="2.2" fill="#3d8bfd"/>
+              </svg>
+            </span>
+            <span>Play 10 correct notes</span>
+          </div>
+          <div class="games-daily-track" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="6" aria-label="Daily challenge progress">
+            <div class="games-daily-fill"></div>
+          </div>
+          <div class="games-daily-count">6 / 10</div>
+        </div>
+        <div class="games-daily-reward" aria-label="Reward 50 coins">
+          <div class="games-daily-coins" aria-hidden="true">
+            <img src="assets/Coin.png" alt="" width="22" height="22">
+            <img src="assets/Coin.png" alt="" width="22" height="22">
+            <img src="assets/Coin.png" alt="" width="22" height="22">
+          </div>
+          <span class="games-daily-amount">+50</span>
+        </div>
+      </section>
+
+      <section class="games-grid" aria-label="All games">
+        <article class="game-card">
+          <img class="game-card-art" src="assets/games/seal-chase.png" alt="" width="480" height="270">
+          <div class="game-card-body">
+            <h3>Seal Chase</h3>
+            <p>Play the note so the seal can catch the fish!</p>
+            <div class="game-card-foot">
+              <span class="game-best">
+                <img class="game-best-star" src="assets/Star_Full.png" alt="" width="18" height="18">
+                Best: 1,240
+              </span>
+              <button type="button" class="game-play"><span class="game-play-icon" aria-hidden="true"></span> Play</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="game-card">
+          <img class="game-card-art" src="assets/games/step-skip-jump.png" alt="" width="480" height="270">
+          <div class="game-card-body">
+            <h3>Step, Skip, or Jump?</h3>
+            <p>Identify if the notes move by step, skip, or jump!</p>
+            <div class="game-card-foot">
+              <span class="game-best">
+                <img class="game-best-star" src="assets/Star_Full.png" alt="" width="18" height="18">
+                Best: 980
+              </span>
+              <button type="button" class="game-play"><span class="game-play-icon" aria-hidden="true"></span> Play</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="game-card">
+          <img class="game-card-art" src="assets/games/balloon-pop.png" alt="" width="480" height="270">
+          <div class="game-card-body">
+            <h3>Balloon Pop</h3>
+            <p>Play the note to pop the balloon!</p>
+            <div class="game-card-foot">
+              <span class="game-best">
+                <img class="game-best-star" src="assets/Star_Full.png" alt="" width="18" height="18">
+                Best: 1,560
+              </span>
+              <button type="button" class="game-play"><span class="game-play-icon" aria-hidden="true"></span> Play</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="game-card">
+          <img class="game-card-art" src="assets/games/lily-hopper.png" alt="" width="480" height="270">
+          <div class="game-card-body">
+            <h3>Lily Hopper</h3>
+            <p>Help the frog hop to the correct notes!</p>
+            <div class="game-card-foot">
+              <span class="game-best">
+                <img class="game-best-star" src="assets/Star_Full.png" alt="" width="18" height="18">
+                Best: 1,320
+              </span>
+              <button type="button" class="game-play"><span class="game-play-icon" aria-hidden="true"></span> Play</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="game-card">
+          <img class="game-card-art" src="assets/games/spell-caster.png" alt="" width="480" height="270">
+          <div class="game-card-body">
+            <h3>Spell Caster</h3>
+            <p>Spell words using note letters!</p>
+            <div class="game-card-foot">
+              <span class="game-best">
+                <img class="game-best-star" src="assets/Star_Full.png" alt="" width="18" height="18">
+                Best: 2,050
+              </span>
+              <button type="button" class="game-play"><span class="game-play-icon" aria-hidden="true"></span> Play</button>
+            </div>
+          </div>
+        </article>
+      </section>
     </main>
+    </div>
   </div>
-  <script src="assets/nav.js?v=5"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 import { play, unlock } from './audio.js';
 import { emit } from './input.js';
 import { getNote, noteId } from './notes.js';
-import { HAND, HAND_LETTERS, fingerSrcForLetter, layoutHand } from './piano-hand.js?v=11';
+import { HAND, HAND_LETTERS, fingerSrcForLetter, layoutHand } from './piano-hand.js?v=13';
 
 var LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 var BLACK_LEFT = ['14.28%', '28.57%', '57.14%', '71.43%', '85.71%'];

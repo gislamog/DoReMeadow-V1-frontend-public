@@ -1,19 +1,10 @@
 import { loadProgress, markLessonUnlocked, nodeStatus } from './progress.js';
-import { SECTION_LESSONS } from './curriculum.js';
+import { SECTION_LESSONS, lessonPath } from './curriculum.js?v=21';
 
-var SECTION_1_IDS = SECTION_LESSONS[0];
-var PLAYABLE = {
-  'meet-c': '/learn/meet-c',
-  'meet-e': '/learn/meet-e',
-  'find-c-e': '/learn/find-c-e',
-  'c-or-e': '/learn/c-or-e',
-  'copy-c-e': '/learn/copy-c-e',
-  'meet-g': '/learn/meet-g',
-  'find-c-e-g': '/learn/find-c-e-g',
-  'c-e-or-g': '/learn/c-e-or-g',
-  'place-c-e-g': '/learn/place-c-e-g',
-  'copy-c-e-g': '/learn/copy-c-e-g'
-};
+var PLAYABLE = {};
+SECTION_LESSONS.forEach(function (ids) {
+  ids.forEach(function (id) { PLAYABLE[id] = lessonPath(id); });
+});
 
 function squiggleBetween(a, b, flip) {
   var dx = b.x - a.x;
@@ -137,8 +128,9 @@ function assignLessonIds() {
     var nodes = section.querySelectorAll('.lesson-node');
     Array.prototype.forEach.call(nodes, function (node, nodeIndex) {
       if (node.getAttribute('data-lesson')) return;
-      if (sectionIndex === 0 && SECTION_1_IDS[nodeIndex]) {
-        node.setAttribute('data-lesson', SECTION_1_IDS[nodeIndex]);
+      var sectionIds = SECTION_LESSONS[sectionIndex];
+      if (sectionIds && sectionIds[nodeIndex]) {
+        node.setAttribute('data-lesson', sectionIds[nodeIndex]);
         return;
       }
       var label = node.querySelector('.node-label');
@@ -385,6 +377,8 @@ function confirmUnlock() {
   if (!node) return;
   var id = node.getAttribute('data-lesson');
   markLessonUnlocked(id);
+  // Clickable right away; the lock animation is just decoration.
+  node.setAttribute('data-state', 'open');
   animateUnlock(node, applyAllStates);
 }
 

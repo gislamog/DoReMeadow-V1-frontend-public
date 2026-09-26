@@ -1,10 +1,16 @@
 export const LEARN_PATH = '/learn';
 
-export const SECTION_TOTAL = 10;
-
 export const SECTION_LESSONS = [
-  ['meet-c', 'meet-e', 'find-c-e', 'c-or-e', 'copy-c-e', 'meet-g', 'find-c-e-g', 'c-e-or-g', 'place-c-e-g', 'copy-c-e-g']
+  ['meet-c', 'meet-e', 'find-c-e', 'c-or-e', 'copy-c-e', 'meet-g', 'find-c-e-g', 'c-e-or-g', 'place-c-e-g', 'copy-c-e-g'],
+  ['meet-d', 'meet-f', 'find-d-f', 'd-or-f', 'copy-d-f'],
+  ['copy-c-d-e-f-g', 'find-c-d-e-f-g', 'c-d-e-f-or-g', 'place-c-d-e-f-g']
 ];
+
+var SECTION_1_TOTAL = SECTION_LESSONS[0].length;
+var SECTION_2_TOTAL = SECTION_LESSONS[1].length;
+var SECTION_3_TOTAL = SECTION_LESSONS[2].length;
+
+var C_TO_G = ['treble_c', 'treble_d', 'treble_e', 'treble_f', 'treble_g'];
 
 function meetLesson(options) {
   var letter = options.letter;
@@ -17,7 +23,7 @@ function meetLesson(options) {
     cardTitle: 'Meet ' + letter,
     completeMessage: 'You learned ' + learned + '!',
     sectionIndex: options.index,
-    sectionTotal: SECTION_TOTAL,
+    sectionTotal: options.total || SECTION_1_TOTAL,
     staff: 'treble',
     piano: 'treble',
     coins: 10,
@@ -48,27 +54,30 @@ function meetLesson(options) {
   };
 }
 
-function findCELesson() {
-  var C = 'treble_c';
-  var E = 'treble_e';
+function findPairLesson(options) {
+  var a = options.a;
+  var b = options.b;
+  var id = 'find-' + a.toLowerCase() + '-' + b.toLowerCase();
+  var pool = ['treble_' + a.toLowerCase(), 'treble_' + b.toLowerCase()];
+  var pair = a + ' and ' + b;
   return {
-    id: 'find-c-e',
-    letter: 'C',
-    title: '3. Find C and E',
-    cardTitle: 'Find C and E',
-    completeMessage: 'You found C and E!',
-    sectionIndex: 3,
-    sectionTotal: SECTION_TOTAL,
+    id: id,
+    letter: a,
+    title: options.index + '. Find ' + pair,
+    cardTitle: 'Find ' + pair,
+    completeMessage: 'You found ' + pair + '!',
+    sectionIndex: options.index,
+    sectionTotal: options.total,
     staff: 'treble',
     piano: 'treble',
     coins: 10,
-    next: 'c-or-e',
+    next: options.next || null,
     steps: [
       {
-        id: 'find-c-e-1',
-        title: 'Find C and E',
-        help: 'Find each C and E on the piano.',
-        pool: [C, E],
+        id: id + '-1',
+        title: 'Find ' + pair,
+        help: 'Find each ' + pair + ' on the piano.',
+        pool: pool,
         random: true,
         repeats: 6,
         visible: 6,
@@ -77,10 +86,10 @@ function findCELesson() {
         hideLettersFrom: 3
       },
       {
-        id: 'find-c-e-2',
-        title: 'Play C and E',
-        help: 'Play each C and E on the staff.',
-        pool: [C, E],
+        id: id + '-2',
+        title: 'Play ' + pair,
+        help: 'Play each ' + pair + ' on the staff.',
+        pool: pool,
         random: true,
         repeats: 6,
         visible: 6,
@@ -92,27 +101,30 @@ function findCELesson() {
   };
 }
 
-function cOrELesson() {
-  var C = 'treble_c';
-  var E = 'treble_e';
+function pairOrLesson(options) {
+  var a = options.a;
+  var b = options.b;
+  var id = a.toLowerCase() + '-or-' + b.toLowerCase();
+  var pool = ['treble_' + a.toLowerCase(), 'treble_' + b.toLowerCase()];
+  var either = a + ' or ' + b;
   return {
-    id: 'c-or-e',
-    letter: 'C',
-    title: '4. C or E?',
-    cardTitle: 'C or E?',
-    completeMessage: 'You told C from E!',
-    sectionIndex: 4,
-    sectionTotal: SECTION_TOTAL,
+    id: id,
+    letter: a,
+    title: options.index + '. ' + either + '?',
+    cardTitle: either + '?',
+    completeMessage: 'You told ' + a + ' from ' + b + '!',
+    sectionIndex: options.index,
+    sectionTotal: options.total,
     staff: 'treble',
     piano: 'treble',
     coins: 10,
-    next: 'copy-c-e',
+    next: options.next || null,
     steps: [
       {
-        id: 'c-or-e-1',
-        title: 'C or E?',
-        help: 'Which is it, C or E? Play each note.',
-        pool: [C, E],
+        id: id + '-1',
+        title: either + '?',
+        help: 'Which is it, ' + either + '? Play each note.',
+        pool: pool,
         random: true,
         repeats: 6,
         visible: 6,
@@ -121,10 +133,10 @@ function cOrELesson() {
         showLetters: false
       },
       {
-        id: 'c-or-e-2',
-        title: 'Play C or E',
-        help: 'Play each C or E on the staff.',
-        pool: [C, E],
+        id: id + '-2',
+        title: 'Play ' + either,
+        help: 'Play each ' + either + ' on the staff.',
+        pool: pool,
         random: true,
         repeats: 6,
         visible: 6,
@@ -136,28 +148,43 @@ function cOrELesson() {
   };
 }
 
-function findCEGLesson() {
-  var C = 'treble_c';
-  var E = 'treble_e';
-  var G = 'treble_g';
+// 'C, E, and G' / 'C, E, or G'
+function letterList(letters, conj) {
+  if (letters.length < 3) return letters.join(' ' + conj + ' ');
+  return letters.slice(0, -1).join(', ') + ', ' + conj + ' ' + letters[letters.length - 1];
+}
+
+function trebleIds(letters) {
+  return letters.map(function (letter) { return 'treble_' + letter.toLowerCase(); });
+}
+
+function slug(letters) {
+  return letters.join('-').toLowerCase();
+}
+
+function findManyLesson(options) {
+  var letters = options.letters;
+  var id = 'find-' + slug(letters);
+  var pool = trebleIds(letters);
+  var all = letterList(letters, 'and');
   return {
-    id: 'find-c-e-g',
-    letter: 'C',
-    title: '7. Find C, E, and G',
-    cardTitle: 'Find C, E, and G',
-    completeMessage: 'You found C, E, and G!',
-    sectionIndex: 7,
-    sectionTotal: SECTION_TOTAL,
+    id: id,
+    letter: letters[0],
+    title: options.index + '. Find ' + all,
+    cardTitle: 'Find ' + all,
+    completeMessage: 'You found ' + all + '!',
+    sectionIndex: options.index,
+    sectionTotal: options.total,
     staff: 'treble',
     piano: 'treble',
     coins: 10,
-    next: 'c-e-or-g',
+    next: options.next || null,
     steps: [
       {
-        id: 'find-c-e-g-1',
-        title: 'Find C, E, and G',
-        help: 'Find each C, E, and G on the piano.',
-        pool: [C, E, G],
+        id: id + '-1',
+        title: 'Find ' + all,
+        help: 'Find each ' + all + ' on the piano.',
+        pool: pool,
         random: true,
         repeats: 6,
         visible: 6,
@@ -166,10 +193,10 @@ function findCEGLesson() {
         showLetters: true
       },
       {
-        id: 'find-c-e-g-2',
-        title: 'Play C, E, and G',
-        help: 'Play each C, E, and G on the staff.',
-        pool: [C, E, G],
+        id: id + '-2',
+        title: 'Play ' + all,
+        help: 'Play each ' + all + ' on the staff.',
+        pool: pool,
         random: true,
         repeats: 6,
         visible: 6,
@@ -181,28 +208,29 @@ function findCEGLesson() {
   };
 }
 
-function cEOrGLesson() {
-  var C = 'treble_c';
-  var E = 'treble_e';
-  var G = 'treble_g';
+function whichManyLesson(options) {
+  var letters = options.letters;
+  var id = slug(letters.slice(0, -1)) + '-or-' + letters[letters.length - 1].toLowerCase();
+  var pool = trebleIds(letters);
+  var any = letterList(letters, 'or');
   return {
-    id: 'c-e-or-g',
-    letter: 'C',
-    title: '8. C, E, or G?',
-    cardTitle: 'C, E, or G?',
-    completeMessage: 'You told C, E, and G apart!',
-    sectionIndex: 8,
-    sectionTotal: SECTION_TOTAL,
+    id: id,
+    letter: letters[0],
+    title: options.index + '. ' + any + '?',
+    cardTitle: any + '?',
+    completeMessage: 'You told ' + letterList(letters, 'and') + ' apart!',
+    sectionIndex: options.index,
+    sectionTotal: options.total,
     staff: 'treble',
     piano: 'treble',
     coins: 10,
-    next: 'place-c-e-g',
+    next: options.next || null,
     steps: [
       {
-        id: 'c-e-or-g-1',
-        title: 'C, E, or G?',
-        help: 'Which is it, C, E, or G? Play each note.',
-        pool: [C, E, G],
+        id: id + '-1',
+        title: any + '?',
+        help: 'Which is it, ' + any + '? Play each note.',
+        pool: pool,
         random: true,
         repeats: 6,
         visible: 6,
@@ -212,10 +240,10 @@ function cEOrGLesson() {
         showKeyLetters: true
       },
       {
-        id: 'c-e-or-g-2',
-        title: 'Play C, E, or G',
-        help: 'Play each C, E, or G on the staff.',
-        pool: [C, E, G],
+        id: id + '-2',
+        title: 'Play ' + any,
+        help: 'Play each ' + any + ' on the staff.',
+        pool: pool,
         random: true,
         repeats: 6,
         visible: 6,
@@ -228,31 +256,32 @@ function cEOrGLesson() {
   };
 }
 
-function placeCEGLesson() {
-  var C = 'treble_c';
-  var E = 'treble_e';
-  var G = 'treble_g';
+function placeManyLesson(options) {
+  var letters = options.letters;
+  var id = 'place-' + slug(letters);
+  var pool = trebleIds(letters);
+  var all = letterList(letters, 'and');
   return {
-    id: 'place-c-e-g',
-    letter: 'C',
-    title: '9. Place C, E, and G',
-    cardTitle: 'Place C, E, and G',
-    completeMessage: 'You placed C, E, and G!',
-    sectionIndex: 9,
-    sectionTotal: SECTION_TOTAL,
+    id: id,
+    letter: letters[0],
+    title: options.index + '. Place ' + all,
+    cardTitle: 'Place ' + all,
+    completeMessage: 'You placed ' + all + '!',
+    sectionIndex: options.index,
+    sectionTotal: options.total,
     staff: 'treble',
     piano: 'treble',
     coins: 10,
-    next: 'copy-c-e-g',
+    next: options.next || null,
     steps: [
       {
-        id: 'place-c-e-g-1',
+        id: id + '-1',
         activity: 'place',
-        title: 'Place C, E, and G',
+        title: 'Place ' + all,
         help: 'Use the arrows to move the note, then tap the check.',
-        pool: [C, E, G],
-        ladder: [C, E, G],
-        startNote: C,
+        pool: pool,
+        ladder: pool,
+        startNote: pool[0],
         random: true,
         repeats: 6,
         visible: 6,
@@ -268,12 +297,12 @@ function placeCEGLesson() {
 function copyLesson(options) {
   return {
     id: options.id,
-    letter: 'C',
+    letter: options.letter || 'C',
     title: options.title,
     cardTitle: options.cardTitle,
     completeMessage: options.completeMessage,
     sectionIndex: options.index,
-    sectionTotal: SECTION_TOTAL,
+    sectionTotal: options.total || SECTION_1_TOTAL,
     staff: 'treble',
     piano: 'treble',
     coins: 10,
@@ -301,8 +330,8 @@ function copyLesson(options) {
 export const LESSONS = {
   'meet-c': meetLesson({ letter: 'C', index: 1, next: 'meet-e', learned: 'middle C' }),
   'meet-e': meetLesson({ letter: 'E', index: 2, next: 'find-c-e' }),
-  'find-c-e': findCELesson(),
-  'c-or-e': cOrELesson(),
+  'find-c-e': findPairLesson({ a: 'C', b: 'E', index: 3, total: SECTION_1_TOTAL, next: 'c-or-e' }),
+  'c-or-e': pairOrLesson({ a: 'C', b: 'E', index: 4, total: SECTION_1_TOTAL, next: 'copy-c-e' }),
   'copy-c-e': copyLesson({
     id: 'copy-c-e',
     title: '5. Copy C and E',
@@ -313,9 +342,9 @@ export const LESSONS = {
     pool: ['treble_c', 'treble_e']
   }),
   'meet-g': meetLesson({ letter: 'G', index: 6, next: 'find-c-e-g' }),
-  'find-c-e-g': findCEGLesson(),
-  'c-e-or-g': cEOrGLesson(),
-  'place-c-e-g': placeCEGLesson(),
+  'find-c-e-g': findManyLesson({ letters: ['C', 'E', 'G'], index: 7, total: SECTION_1_TOTAL, next: 'c-e-or-g' }),
+  'c-e-or-g': whichManyLesson({ letters: ['C', 'E', 'G'], index: 8, total: SECTION_1_TOTAL, next: 'place-c-e-g' }),
+  'place-c-e-g': placeManyLesson({ letters: ['C', 'E', 'G'], index: 9, total: SECTION_1_TOTAL, next: 'copy-c-e-g' }),
   'copy-c-e-g': copyLesson({
     id: 'copy-c-e-g',
     title: '10. Copy C, E, and G',
@@ -323,7 +352,34 @@ export const LESSONS = {
     completeMessage: 'You copied C, E, and G!',
     index: 10,
     pool: ['treble_c', 'treble_e', 'treble_g']
-  })
+  }),
+  'meet-d': meetLesson({ letter: 'D', index: 1, total: SECTION_2_TOTAL, next: 'meet-f' }),
+  'meet-f': meetLesson({ letter: 'F', index: 2, total: SECTION_2_TOTAL, next: 'find-d-f' }),
+  'find-d-f': findPairLesson({ a: 'D', b: 'F', index: 3, total: SECTION_2_TOTAL, next: 'd-or-f' }),
+  'd-or-f': pairOrLesson({ a: 'D', b: 'F', index: 4, total: SECTION_2_TOTAL, next: 'copy-d-f' }),
+  'copy-d-f': copyLesson({
+    id: 'copy-d-f',
+    letter: 'D',
+    title: '5. Copy D and F',
+    cardTitle: 'Copy D and F',
+    completeMessage: 'You copied D and F!',
+    index: 5,
+    total: SECTION_2_TOTAL,
+    pool: ['treble_d', 'treble_f']
+  }),
+  'copy-c-d-e-f-g': copyLesson({
+    id: 'copy-c-d-e-f-g',
+    title: '1. Copy C, D, E, F, and G',
+    cardTitle: 'Copy C, D, E, F, and G',
+    completeMessage: 'You copied C, D, E, F, and G!',
+    index: 1,
+    total: SECTION_3_TOTAL,
+    next: 'find-c-d-e-f-g',
+    pool: C_TO_G
+  }),
+  'find-c-d-e-f-g': findManyLesson({ letters: ['C', 'D', 'E', 'F', 'G'], index: 2, total: SECTION_3_TOTAL, next: 'c-d-e-f-or-g' }),
+  'c-d-e-f-or-g': whichManyLesson({ letters: ['C', 'D', 'E', 'F', 'G'], index: 3, total: SECTION_3_TOTAL, next: 'place-c-d-e-f-g' }),
+  'place-c-d-e-f-g': placeManyLesson({ letters: ['C', 'D', 'E', 'F', 'G'], index: 4, total: SECTION_3_TOTAL })
 };
 
 export function getLesson(id) {

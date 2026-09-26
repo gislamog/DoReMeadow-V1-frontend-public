@@ -11,20 +11,19 @@ export var HAND_FINGERS = {
 
 export var HAND = {
   src: HAND_FINGERS.C,
-  width: 720,
-  height: 248,
+  width: 734,
+  height: 1488,
   tips: [
-    { x: 106.8, y: 164.4 },
-    { x: 234.1, y: 34.6 },
-    { x: 362.7, y: 60.8 },
-    { x: 502.5, y: 123.3 },
-    { x: 624.8, y: 184.4 }
+    { x: 121.3, y: 164.4 },
+    { x: 248.5, y: 34.6 },
+    { x: 377.1, y: 60.8 },
+    { x: 516.9, y: 123.3 },
+    { x: 639.3, y: 184.4 }
   ]
 };
 
 export function fingerSrcForLetter(letter) {
-  var key = String(letter || '').toUpperCase();
-  return HAND_FINGERS[key] || HAND_FINGERS.C;
+  return 'assets/piano-hand.png?v=3';
 }
 
 export function layoutHand(hand, keys) {

@@ -526,6 +526,9 @@ html:has(.lesson-page) body::-webkit-scrollbar {
 .piano-host.has-hand {
   overflow: visible;
 }
+.piano-host.is-meet-c.has-hand {
+  padding-bottom: 0 !important;
+}
 .lesson-card:has(.piano-host.has-hand),
 .lesson-card-inner:has(.piano-host.has-hand) {
   overflow: visible;
@@ -546,6 +549,9 @@ html:has(.lesson-page) body::-webkit-scrollbar {
   flex: 0 0 auto;
   gap: 14px;
   margin-top: clamp(8px, 2vh, 22px);
+}
+.lesson-card.is-meet-c .lesson-listen-row {
+  display: none;
 }
 
 .hear-btn {
@@ -691,6 +697,7 @@ html:has(.lesson-page) body::-webkit-scrollbar {
 
 .lesson-complete {
   align-self: center;
+  top: -4vh;
   width: min(720px, 100%);
   height: auto;
   justify-content: center;

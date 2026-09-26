@@ -72,3 +72,47 @@ test('section 1 path inserts CE copy after C or E and CEG copy after Place', () 
   assert.equal(LESSONS['copy-c-e'].steps[0].activity, 'echo');
   assert.equal(LESSONS['copy-c-e-g'].steps[0].activity, 'echo');
 });
+
+test('section 2 mirrors the C/E lessons for D and F', () => {
+  assert.deepEqual(SECTION_LESSONS[1], ['meet-d', 'meet-f', 'find-d-f', 'd-or-f', 'copy-d-f']);
+  SECTION_LESSONS[1].forEach(function (id, i) {
+    assert.ok(LESSONS[id], id + ' exists');
+    assert.equal(LESSONS[id].sectionIndex, i + 1);
+    assert.equal(LESSONS[id].sectionTotal, 5);
+  });
+  assert.equal(nextLessonId('d-or-f'), 'copy-d-f');
+  assert.equal(nextLessonId('copy-d-f'), null);
+  assert.deepEqual(LESSONS['find-d-f'].steps[0].pool, ['treble_d', 'treble_f']);
+  assert.deepEqual(LESSONS['copy-d-f'].steps[0].pool, ['treble_d', 'treble_f']);
+  assert.equal(LESSONS['copy-d-f'].steps[0].activity, 'echo');
+  assert.equal(LESSONS['c-or-e'].title, '4. C or E?');
+  assert.equal(LESSONS['c-or-e'].sectionTotal, 10);
+});
+
+test('section 3 practices C through G with the section 1 lesson styles', () => {
+  var CDEFG = ['treble_c', 'treble_d', 'treble_e', 'treble_f', 'treble_g'];
+  assert.deepEqual(SECTION_LESSONS[2], ['copy-c-d-e-f-g', 'find-c-d-e-f-g', 'c-d-e-f-or-g', 'place-c-d-e-f-g']);
+  SECTION_LESSONS[2].forEach(function (id, i) {
+    assert.ok(LESSONS[id], id + ' exists');
+    assert.equal(LESSONS[id].sectionIndex, i + 1);
+    assert.equal(LESSONS[id].sectionTotal, 4);
+  });
+  assert.equal(LESSONS['copy-c-d-e-f-g'].steps[0].activity, 'echo');
+  assert.deepEqual(LESSONS['copy-c-d-e-f-g'].steps[0].pool, CDEFG);
+  LESSONS['find-c-d-e-f-g'].steps.forEach(function (step) {
+    assert.equal(step.showLetters, true);
+    assert.equal(step.hintKey, true);
+  });
+  assert.equal(LESSONS['c-d-e-f-or-g'].title, '3. C, D, E, F, or G?');
+  LESSONS['c-d-e-f-or-g'].steps.forEach(function (step) {
+    assert.equal(step.hideLettersFrom, 3);
+    assert.equal(step.visible, 6);
+  });
+  assert.equal(LESSONS['place-c-d-e-f-g'].steps[0].activity, 'place');
+  assert.deepEqual(LESSONS['place-c-d-e-f-g'].steps[0].ladder, CDEFG);
+  // Section 1 lessons built by the same helpers keep their old shape.
+  assert.equal(LESSONS['c-e-or-g'].title, '8. C, E, or G?');
+  assert.equal(LESSONS['c-e-or-g'].completeMessage, 'You told C, E, and G apart!');
+  assert.equal(LESSONS['find-c-e-g'].steps[1].help, 'Play each C, E, and G on the staff.');
+  assert.deepEqual(LESSONS['place-c-e-g'].steps[0].ladder, ['treble_c', 'treble_e', 'treble_g']);
+});

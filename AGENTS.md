@@ -19,7 +19,7 @@ per-lesson or per-activity** — if a new activity type is added, it must call
 
 ### Exception: "Meet" lessons are ungraded
 
-`meet-c`, `meet-e`, `meet-g` (and any lesson with `penalizeStars: false` in
+`meet-c`, `meet-e`, `meet-g`, `meet-d`, `meet-f` (and any lesson with `penalizeStars: false` in
 `curriculum.js`) are first-exposure teaching steps, not quizzes. Misses there
 never turn the circle yellow and never cost stars — see `isUngraded()` in
 `stars.js`. This is intentional; keep it when touching grading logic.

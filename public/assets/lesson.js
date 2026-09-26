@@ -1,6 +1,6 @@
-import { getLesson, LEARN_PATH, lessonSteps, nextPath } from './curriculum.js?v=19';
+import { getLesson, LEARN_PATH, lessonSteps, nextPath } from './curriculum.js?v=21';
 import { mountStaff } from './staff.js?v=26';
-import { mountPiano } from './piano.js?v=21';
+import { mountPiano } from './piano.js?v=23';
 import { startPlayNote } from './activities/playNote.js?v=11';
 import { startPlaceNote } from './activities/placeNote.js?v=4';
 import { startEchoNote } from './activities/echoNote.js?v=2';
@@ -184,6 +184,8 @@ export function boot() {
 
   var staffHost = document.querySelector('[data-staff-host]');
   var pianoHost = document.querySelector('[data-piano-host]');
+    playCard.classList.toggle('is-meet-c', lesson.id === 'meet-c');
+    pianoHost.classList.toggle('is-meet-c', lesson.id === 'meet-c');
   var staff = mountStaff(staffHost, {
     clef: staffClef(lesson.staff)
   });
@@ -425,14 +427,16 @@ export function boot() {
     }
   }
 
-  if (lesson.id === 'place-c-e-g') {
-    setupPlaceIntro(abort.signal, !hasSeenIntro(lesson.id));
-    if (!hasSeenIntro(lesson.id)) markIntroSeen(lesson.id);
+  if (PLACE_INTRO_LESSONS.indexOf(lesson.id) !== -1) {
+    var introSeen = PLACE_INTRO_LESSONS.some(hasSeenIntro);
+    setupPlaceIntro(abort.signal, !introSeen);
+    if (!introSeen) markIntroSeen(lesson.id);
   }
   runLessonSteps();
 }
 
-var INTRO_NOTE_IDS = { c: 'treble_c', e: 'treble_e', g: 'treble_g' };
+var PLACE_INTRO_LESSONS = ['place-c-e-g', 'place-c-d-e-f-g'];
+var INTRO_NOTE_IDS ={ c: 'treble_c', e: 'treble_e', g: 'treble_g' };
 var INTRO_SEQUENCE = ['c', 'e', 'g'];
 var INTRO_STEP_MS = 1100;
 

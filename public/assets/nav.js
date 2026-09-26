@@ -89,7 +89,7 @@
       coveMod = null;
     }
     if (dest && dest.kind === 'lesson') {
-      import('./lesson.js?v=71').then(function (mod) {
+      import('./lesson.js?v=75').then(function (mod) {
         lessonMod = mod;
         if (mod && typeof mod.boot === 'function') mod.boot();
       });
@@ -97,7 +97,7 @@
     }
     if (lessonMod && typeof lessonMod.teardown === 'function') lessonMod.teardown();
     if (dest && dest.key === 'learn') {
-      import('./learn.js?v=23').then(function (mod) {
+      import('./learn.js?v=25').then(function (mod) {
         if (mod && typeof mod.boot === 'function') mod.boot();
       });
     }

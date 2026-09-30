@@ -26,7 +26,8 @@ function setLayout(width, height, grand) {
   HEAD_W = LINE_GAP * 1.46;
   LINE_STROKE = Math.max(1.5, LINE_GAP * 0.092);
   LEDGER_STROKE = Math.max(2.2, LINE_GAP * 0.15);
-  STAFF_LEFT = padX;
+  // A grand staff's lines start to the right of its brace.
+  STAFF_LEFT = grand ? padX + LINE_GAP * 1.3 : padX;
   STAFF_RIGHT = w - padX;
   var spaceTop = LINE_GAP * 1.55;
   var spaceBottom = LINE_GAP * 1.95;
@@ -120,14 +121,22 @@ function trebleClef(top) {
   );
 }
 
+// Bass (F) clef in staff units, as in seal-chase.js: a curl from a blob on the
+// F line (2nd line from the top), with a dot either side of that line.
 function bassClef(top) {
+  var g = LINE_GAP;
   var fY = lineY(top, 1);
-  var scale = LINE_GAP / 18;
-  var tx = STAFF_LEFT + 8;
-  var ty = fY - 18 * scale;
+  var x = STAFF_LEFT + g * 0.45;
+  function n(v) { return (v * g).toFixed(1); }
   return (
-    '<g class="staff-clef bass" transform="translate(' + tx + ' ' + ty.toFixed(1) + ') scale(' + scale.toFixed(2) + ')">' +
-      '<path d="M4 6c0-4 4.2-6.4 9.2-6.4 8.6 0 16 6.2 16 16.6 0 14.8-12.6 24-27.6 31.2 3.4 1.6 7.2 2.4 11.2 2.4 14.2 0 24.6-9.2 24.6-23.2C37.4 12.2 26.8 2 12.8 2 9.2 2 6 3.2 4 6zm32.4 8.4a3.4 3.4 0 1 1 0 6.8 3.4 3.4 0 0 1 0-6.8zm0 12.2a3.4 3.4 0 1 1 0 6.8 3.4 3.4 0 0 1 0-6.8z"/>' +
+    '<g class="staff-clef bass" transform="translate(' + x.toFixed(1) + ' ' + fY.toFixed(1) + ')">' +
+      '<path d="M' + n(0.12) + ' ' + n(0) +
+        ' C' + n(0.05) + ' ' + n(-1.05) + ' ' + n(2.0) + ' ' + n(-1.3) + ' ' + n(2.1) + ' ' + n(-0.15) +
+        ' C' + n(2.2) + ' ' + n(1.1) + ' ' + n(1.1) + ' ' + n(2.2) + ' ' + n(-0.15) + ' ' + n(2.9) + '"' +
+        ' fill="none" stroke="#151515" stroke-width="' + n(0.25) + '" stroke-linecap="round" />' +
+      '<circle cx="' + n(0.34) + '" cy="' + n(0.02) + '" r="' + n(0.3) + '" />' +
+      '<circle cx="' + n(2.62) + '" cy="' + n(-0.48) + '" r="' + n(0.16) + '" />' +
+      '<circle cx="' + n(2.62) + '" cy="' + n(0.48) + '" r="' + n(0.16) + '" />' +
     '</g>'
   );
 }
@@ -137,8 +146,25 @@ function clefGlyph(kind, top) {
   return trebleClef(top);
 }
 
+// Curly brace joining a grand staff, left of the lines, plus the line that
+// joins the two staffs. The brace is two lobes that meet in a point at the
+// middle, thickest halfway along each lobe.
 function brace(top, bottom) {
-  return '<path class="staff-brace" d="M22 ' + top + ' C-4 ' + (top + 36) + ', -4 ' + (bottom - 36) + ', 22 ' + bottom + ' C6 ' + ((top + bottom) / 2 + 20) + ', 6 ' + ((top + bottom) / 2 - 20) + ', 22 ' + top + '" />';
+  var w = LINE_GAP * 0.95;
+  var left = STAFF_LEFT - LINE_GAP * 0.3 - w;
+  var half = (bottom - top) / 2;
+  function p(x, y) { return (left + x * w).toFixed(1) + ' ' + (top + y * half).toFixed(1); }
+  var d = 'M' + p(1, 0) +
+    ' C' + p(0.3, 0.06) + ' ' + p(0.62, 0.5) + ' ' + p(0.5, 0.78) +
+    ' C' + p(0.44, 0.92) + ' ' + p(0.25, 0.98) + ' ' + p(0, 1) +
+    ' C' + p(0.25, 1.02) + ' ' + p(0.44, 1.08) + ' ' + p(0.5, 1.22) +
+    ' C' + p(0.62, 1.5) + ' ' + p(0.3, 1.94) + ' ' + p(1, 2) +
+    ' C' + p(0.6, 1.92) + ' ' + p(0.78, 1.5) + ' ' + p(0.7, 1.22) +
+    ' C' + p(0.64, 1.06) + ' ' + p(0.35, 1) + ' ' + p(0, 1) +
+    ' C' + p(0.35, 1) + ' ' + p(0.64, 0.94) + ' ' + p(0.7, 0.78) +
+    ' C' + p(0.78, 0.5) + ' ' + p(0.6, 0.08) + ' ' + p(1, 0) + ' Z';
+  return '<path class="staff-brace" d="' + d + '" />' +
+    '<line class="staff-system" x1="' + STAFF_LEFT.toFixed(1) + '" y1="' + top.toFixed(1) + '" x2="' + STAFF_LEFT.toFixed(1) + '" y2="' + bottom.toFixed(1) + '" stroke-width="' + LINE_STROKE.toFixed(2) + '" />';
 }
 
 function ledger(cx, cy) {

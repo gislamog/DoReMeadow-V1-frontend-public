@@ -12,6 +12,8 @@ var GAME_ID = 'seal-chase';
 var SVG_NS = 'http://www.w3.org/2000/svg';
 
 var W = 1000;             // minimum viewBox width; wider screens get a longer staff
+var PHONE_W = 700;        // phones show less staff, so everything draws ~1.4x bigger
+var PHONE_MAX_PX = 600;   // fields narrower than this (screen px) count as phones
 var MAX_PX = 1.064;       // max screen px per viewBox unit (the old 1100px panel), so art never grows
 var G = 38;               // staff line gap (viewBox units)
 var HALF = G / 2;
@@ -37,7 +39,7 @@ var SEAL_POSES = {
 // All frames sit preloaded in the seal group; exactly ONE is visible at a time
 // (instant swaps, never two stacked or see-through). Smoothness comes from the
 // continuous float/sway/tilt below, not from blending drawings.
-var SWIM_FRAME_S = 0.45;     // each swim drawing's turn (paddle stroke)
+var SWIM_FRAME_S = 0.2;      // each swim drawing's turn (paddle stroke); quick enough to read as motion
 var EAT_FRAME_S = 0.32;      // happy, then eyes closed
 // Continuous motion layered on top (drawn every animation frame).
 var BOB_HZ = 0.9;            // gentle float up and down while swimming
@@ -56,7 +58,7 @@ function sealFrameSrc(name) {
 var FISH_FRAME = { w: 248, h: 134, ax: 87.5, ay: 70.5, body: 173 };
 var FISH_SCALE = (G * 1.98) / FISH_FRAME.body;  // body as long as the old drawn fish
 var FISH_CYCLE = ['tail-up', 'tail-mid', 'tail-down', 'tail-mid'];
-var FISH_FRAME_S = 0.14;
+var FISH_FRAME_S = 0.09;
 var MISS_PAUSE_S = 0.35;   // a missed fish hangs back this long (its startle)...
 var MISS_FLEE_MUL = 2.6;   // ...then swims off this much faster
 function fishFrameSrc(name) {
@@ -64,6 +66,8 @@ function fishFrameSrc(name) {
 }
 // Warm the cache so the first tail swaps don't flicker.
 ['tail-up', 'tail-mid', 'tail-down'].forEach(function (name) { new Image().src = fishFrameSrc(name); });
+var INTRO_TITLE = 'Seal Chase';
+var INTRO_TEXT = 'Fish are swimming along the staff! Play the note each fish is on to move the seal there, and catch it before it swims past.';
 var HEARTS = 3;
 var POINTS = 10;
 
@@ -261,7 +265,8 @@ function heartSvg(full) {
     '<path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.9 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4.7-1.3 2.2-2.4 4.3-2.4 3.8 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>';
 }
 
-export function startSealChase(stage) {
+// opts.skipIntro: jump straight into play (game.js sets it once the intro has been seen).
+export function startSealChase(stage, opts) {
   var settings = getGameSettings();
   var pool = settings.treble.map(function (l) { return 'treble_' + l.toLowerCase(); })
     .concat(settings.bass.map(function (l) { return 'bass_' + l.toLowerCase(); }));
@@ -332,8 +337,9 @@ export function startSealChase(stage) {
   function fitField() {
     var box = field.getBoundingClientRect();
     if (!box.width || !box.height) return;
-    var scale = Math.min(MAX_PX, box.width / W, box.height / layout.height);
-    var nextW = Math.max(W, Math.round(box.width / scale));
+    var minW = box.width < PHONE_MAX_PX ? PHONE_W : W;
+    var scale = Math.min(MAX_PX, box.width / minW, box.height / layout.height);
+    var nextW = Math.max(minW, Math.round(box.width / scale));
     if (nextW === viewW) return;
     viewW = nextW;
     svg.setAttribute('viewBox', '0 0 ' + viewW + ' ' + layout.height);
@@ -507,10 +513,13 @@ export function startSealChase(stage) {
 
     if (phase !== 'playing') return;
 
+    // A shorter (zoomed-in phone) staff slows the fish and packs them closer, so
+    // they still take the same time to reach the seal and arrive just as often.
+    var pace = Math.min(1, (viewW - CATCH_X) / (W - CATCH_X));
     var last = fish[fish.length - 1];
-    if (!last || last.x < viewW + G * 1.6 - spacing * speedMul) spawn();
+    if (!last || last.x < viewW + G * 1.6 - spacing * speedMul * pace) spawn();
 
-    var speed = baseSpeed * speedMul;
+    var speed = baseSpeed * speedMul * pace;
     var next = null;
     fish.forEach(function (f) {
       // A missed fish pauses for its startle, then darts off.
@@ -570,13 +579,28 @@ export function startSealChase(stage) {
     if (phase !== 'playing') return;
     phase = 'paused';
     setHint(null);
-    showOverlay('Paused', 'Take a break! Press Resume when you are ready.', 'Resume', true);
+    // Pause brings back the opening panel (how to play), with Resume.
+    showOverlay(INTRO_TITLE, INTRO_TEXT, 'Resume', true);
   }
 
   function resume() {
     overlay.hidden = true;
     lastTime = 0;
     phase = 'playing';
+  }
+
+  // Settings open: freeze without the Paused popup; release() carries on.
+  var held = false;
+  function hold() {
+    if (phase !== 'playing') return;
+    held = true;
+    phase = 'paused';
+    setHint(null);
+  }
+  function release() {
+    if (!held) return;
+    held = false;
+    if (phase === 'paused' && overlay.hidden) resume();
   }
 
   function gameOver() {
@@ -615,13 +639,14 @@ export function startSealChase(stage) {
   setSpeakOnPlay(false);
   renderStats();
   placeSeal();
-  showOverlay('Seal Chase',
-    'Fish are swimming along the staff! Play the note each fish is on to move the seal there, and catch it before it swims past.',
-    'Start', true);
+  if (opts && opts.skipIntro) begin();
+  else showOverlay(INTRO_TITLE, INTRO_TEXT, 'Start', true);
   raf = window.requestAnimationFrame(tick);
 
   return {
     pause: pause,
+    hold: hold,
+    release: release,
     stop: function () {
       setSpeakOnPlay(true);
       window.cancelAnimationFrame(raf);

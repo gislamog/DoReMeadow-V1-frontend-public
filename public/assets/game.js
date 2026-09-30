@@ -1,14 +1,17 @@
 // Runtime for /play/<game-id> (game.html). nav.js calls boot() on arrival and
 // teardown() when leaving, like lesson.js.
-import { startSealChase } from './seal-chase.js?v=14';
-import { startBalloonPop } from './balloon-pop.js?v=7';
-import { startStepSkipJump } from './step-skip-jump.js?v=13';
+import { startSealChase } from './seal-chase.js?v=21';
+import { startBalloonPop } from './balloon-pop.js?v=11';
+import { startStepSkipJump } from './step-skip-jump.js?v=14';
+import { startStarCatcher } from './star-catcher.js?v=4';
 import { onNote } from './input.js?v=7';
+import { hasSeenIntro, markIntroSeen } from './progress.js?v=2';
 
 var GAMES = {
   'seal-chase': { title: 'Seal Chase', start: startSealChase },
   'step-skip-jump': { title: 'Step, Skip, or Jump?', start: startStepSkipJump },
-  'balloon-pop': { title: 'Balloon Pop', start: startBalloonPop }
+  'balloon-pop': { title: 'Balloon Pop', start: startBalloonPop },
+  'star-catcher': { title: 'Star Catcher', start: startStarCatcher }
 };
 
 var live = null;
@@ -52,10 +55,17 @@ function bindControls(stage) {
   function onPause() {
     if (live && live.pause) live.pause();
   }
-  // Opening Settings pauses the game (the Paused popup waits underneath).
+  // Opening Settings freezes the game quietly (no Paused popup) and closing it
+  // carries on. Games without hold/release pause the usual way.
   function onSettings(event) {
     settingsOpen = !!(event.detail && event.detail.open);
-    if (settingsOpen) onPause();
+    if (!live) return;
+    if (settingsOpen) {
+      if (live.hold) live.hold();
+      else if (live.pause) live.pause();
+    } else if (live.release) {
+      live.release();
+    }
   }
 
   document.addEventListener('keydown', onKey);
@@ -129,6 +139,11 @@ export function boot() {
   document.title = game.title + ' - Piano Pogo';
   fillGameNav(game.title);
   stage.setAttribute('data-game', id);
-  live = game.start(stage);
+  // Each game's intro (Start popup, or Step/Skip/Jump's help) shows only the first
+  // time; after that the game starts straight away and the popup comes back only on Pause.
+  var introId = 'game:' + id;
+  var skipIntro = hasSeenIntro(introId);
+  if (!skipIntro) markIntroSeen(introId);
+  live = game.start(stage, { skipIntro: skipIntro });
   offControls = bindControls(stage);
 }

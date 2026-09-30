@@ -249,7 +249,9 @@ button:focus-visible, a:focus-visible { outline: 3px solid #087a9d; outline-offs
   box-shadow: none;
 }
 .nav-icon { display: inline-flex; width: 22px; height: 22px; }
-.nav-icon svg { width: 100%; height: 100%; }
+.nav-icon svg, .nav-icon img { width: 100%; height: 100%; object-fit: contain; }
+/* Added by nav.js; only shown inside the hamburger menu. */
+.main-nav .menu-settings { display: none; }
 /* Set by nav.js when the full-label tabs would push Settings past the right gap. */
 @media (min-width: 993px) {
   .topbar.is-compact .main-nav a { gap: 0; padding: 10px 14px; }
@@ -332,7 +334,11 @@ button:focus-visible, a:focus-visible { outline: 3px solid #087a9d; outline-offs
   letter-spacing: -0.04em;
   color: #002f55;
 }
-.learn-heading p { margin: 6px 0 0; font-size: 16px; font-weight: 700; color: #35577a; }
+/* Shared by every page header (Learn, Games, Songs, Store) — keep page CSS from overriding size. */
+.learn-heading p {
+  margin: 6px 0 0; font-size: 16px; font-weight: 700; color: #35577a;
+  text-shadow: 0 0 4px rgb(255 255 255 / 0.65), 0 0 8px rgb(255 255 255 / 0.6);
+}
 
 .streak-card {
   min-width: 240px;
@@ -452,6 +458,14 @@ button:focus-visible, a:focus-visible { outline: 3px solid #087a9d; outline-offs
     justify-content: flex-start; width: 100%; min-height: 44px;
     padding: 10px 12px; font-size: 15px; border-radius: 12px;
   }
+  /* Settings moves from the top bar into the bottom of the menu. */
+  /* Lessons hide the menu button, so they keep the gear. */
+  .topbar:not(:has(.main-nav.is-lesson)) .account-nav .settings { display: none; }
+  .main-nav .menu-settings { display: inline-flex; position: relative; margin-top: 9px; }
+  .main-nav .menu-settings::before {
+    content: ''; position: absolute; left: 8px; right: 8px; top: -6px;
+    height: 1px; background: #e3edf3;
+  }
   .account-nav { margin-left: auto; }
   .nav-toggle { margin-left: 0; }
   .coins { min-height: 40px; padding: 4px 20px; font-size: 15px; }
@@ -472,23 +486,67 @@ button:focus-visible, a:focus-visible { outline: 3px solid #087a9d; outline-offs
     gap: 0;
   }
 }
+/* Phones: a slimmer top bar (smaller logo, coins and menu button) so it doesn't eat the screen. */
 @media (max-width: 700px) {
+  #nav-mount { padding: calc(8px + env(safe-area-inset-top)) 12px 6px; }
+  .topbar { padding: 3px 0 3px 4px; gap: 10px; }
+  .brand { width: 120px; height: 56px; }
+  .brand-logo { height: 50px; }
+  .account-nav { min-height: 56px; gap: 8px; }
+  .coins { min-height: 38px; padding: 4px 14px 4px 8px; gap: 4px; font-size: 15px; box-shadow: 0 4px 14px rgb(16 84 115 / 0.12); }
+  .coins-icon, .coins-icon img { width: 24px; height: 24px; }
+  .nav-toggle { width: 42px; height: 42px; box-shadow: 0 4px 14px rgb(16 84 115 / 0.12); }
   .settings { min-width: 40px; min-height: 40px; padding: 4px; }
-  .lesson-back { top: 25px; left: 198px; min-width: 40px; min-height: 40px; padding: 4px; }
-  .main-nav { right: 12px; }
-  .app-screen { padding: calc(118px + env(safe-area-inset-top)) 12px 40px; }
-  #nav-mount { padding-inline: 12px; }
-  .topbar { padding: 3px 32px 3px 12px; }
+  /* Left = topbar padding-left + brand width + 8px; top centers the 40px button on the 56px row. */
+  .lesson-back { top: 11px; left: 132px; min-width: 40px; min-height: 40px; padding: 4px; }
+  .main-nav { right: 0; }
+  /* Lessons: logo | back + title + steps | settings gear. Coins drop out to make room. */
+  .topbar:has(.main-nav.is-lesson) { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 6px; }
+  .topbar:has(.main-nav.is-lesson) .coins { display: none; }
+  .main-nav.is-lesson { max-width: 100%; min-width: 0; padding: 6px 0 8px 48px; }
+  .main-nav .lesson-hud-title { font-size: 22px; }
+  /* Games on phones: the back button replaces the logo, and equal side columns
+     keep the title centred on the screen (lessons keep the logo). */
+  #nav-mount[data-active="games"] .topbar:has(.main-nav.is-lesson) {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    padding-left: 0;
+  }
+  #nav-mount[data-active="games"] .topbar:has(.main-nav.is-lesson) .brand { display: none; }
+  #nav-mount[data-active="games"] .topbar:has(.main-nav.is-lesson) .lesson-back {
+    position: static;
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+  }
+  #nav-mount[data-active="games"] .main-nav.is-lesson { grid-row: 1; padding: 6px 0; }
+  #nav-mount[data-active="games"] .topbar:has(.main-nav.is-lesson) .account-nav { grid-row: 1; }
+  .main-nav .lesson-steps { gap: 6px; }
+  .main-nav .lesson-step { width: 28px; height: 28px; font-size: 13px; }
+  .app-screen { padding: calc(84px + env(safe-area-inset-top)) 12px 40px; }
   .learn-intro { flex-direction: column; }
   .streak-card { width: 100%; }
 }
-/* Phones: the full-size logo can't fit beside coins, settings, and the menu button. */
 @media (max-width: 480px) {
-  .brand { width: 132px; height: 62px; }
-  .brand-logo { height: 56px; }
-  .account-nav { min-height: 62px; }
-  .lesson-back { top: 14px; left: 144px; }
-  .topbar { padding-right: 24px; } /* 12px + (132px box - 108px logo) / 2 */
+  .brand { width: 92px; height: 44px; }
+  .brand-logo { height: 38px; }
+  .account-nav { min-height: 44px; gap: 6px; }
+  .coins { min-height: 34px; padding: 3px 12px 3px 6px; font-size: 14px; }
+  .coins-icon, .coins-icon img { width: 22px; height: 22px; }
+  .nav-toggle { width: 38px; height: 38px; }
+  .settings { min-width: 36px; min-height: 36px; }
+  .settings-icon, .settings-icon img { width: 22px; height: 22px; }
+  .lesson-back { top: 5px; left: 104px; min-width: 36px; min-height: 36px; }
+  .main-nav.is-lesson { padding-left: 44px; }
+  .main-nav .lesson-hud-title { font-size: 19px; }
+  .main-nav .lesson-step { width: 24px; height: 24px; font-size: 12px; }
+  /* Fixed bar is ~64px tall here; leave room so pills and shadows below it aren't clipped. */
+  .app-screen { padding-top: calc(78px + env(safe-area-inset-top)); }
+}
+/* Page headers (Learn, Games, Songs, Store): one size for every page on phones. */
+@media (max-width: 520px) {
+  .page-title-lockup { font-size: 32px; }
+  .learn-heading p { font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
 

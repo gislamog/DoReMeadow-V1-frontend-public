@@ -177,14 +177,20 @@ function removeCheck(node) {
   if (mark) mark.remove();
 }
 
-function ensureStars(node) {
-  if (node.querySelector('.node-stars')) return;
-  var stars = document.createElement('span');
-  stars.className = 'node-stars';
-  stars.setAttribute('aria-hidden', 'true');
-  stars.innerHTML = '<span class="star"></span><span class="star"></span><span class="star"></span>';
-  var label = node.querySelector('.node-label');
-  node.insertBefore(stars, label);
+// Unlocked lessons that haven't been completed show 0/3 (empty) stars.
+function ensureStars(node, earned) {
+  var stars = node.querySelector('.node-stars');
+  if (!stars) {
+    stars = document.createElement('span');
+    stars.className = 'node-stars';
+    stars.setAttribute('aria-hidden', 'true');
+    stars.innerHTML = '<span class="star"></span><span class="star"></span><span class="star"></span>';
+    var label = node.querySelector('.node-label');
+    node.insertBefore(stars, label);
+  }
+  Array.prototype.forEach.call(stars.querySelectorAll('.star'), function (star, i) {
+    star.classList.toggle('is-empty', i >= earned);
+  });
 }
 
 function removeStars(node) {
@@ -224,17 +230,17 @@ function applyNodeState(node, status) {
   } else if (status === 'current') {
     removeLock(node);
     removeCheck(node);
-    removeStars(node);
+    ensureStars(node, 0);
     ensureCurrentTag(node);
   } else if (status === 'open') {
     removeLock(node);
     removeCheck(node);
-    removeStars(node);
+    ensureStars(node, 0);
     removeCurrentTag(node);
   } else if (status === 'done') {
     removeLock(node);
     ensureCheck(node);
-    ensureStars(node);
+    ensureStars(node, 3);
     removeCurrentTag(node);
   }
 
@@ -255,7 +261,8 @@ function updateSectionProgress(section) {
   var fill = section.querySelector('.progress-fill');
   var label = section.querySelector('.progress-label');
   if (fill) fill.style.width = (total ? (done / total) * 100 : 0) + '%';
-  if (label) label.textContent = done + ' / ' + total + ' complete';
+  // " complete" is its own span so phones can show just "3 / 10" (learn.css).
+  if (label) label.innerHTML = done + ' / ' + total + '<span class="progress-word"> complete</span>';
 }
 
 function applyAllStates() {

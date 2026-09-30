@@ -319,7 +319,11 @@ function cloudLayer() {
   return layer;
 }
 
-export function startBalloonPop(stage) {
+var INTRO_TITLE = 'Balloon Pop';
+var INTRO_TEXT = 'Balloons float up to the piano! Play each balloon\'s key just as it reaches its ring to pop it. The closer your timing, the more points! Watch for golden stars and bubbles for bonus points and coins.';
+
+// opts.skipIntro: jump straight into play (game.js sets it once the intro has been seen).
+export function startBalloonPop(stage, opts) {
   var settings = getGameSettings();
   var pool = settings.treble.map(function (l) { return 'treble_' + l.toLowerCase(); })
     .concat(settings.bass.map(function (l) { return 'bass_' + l.toLowerCase(); }));
@@ -356,6 +360,40 @@ export function startBalloonPop(stage) {
 
   var piano = mountPiano(pianoHost, { range: hasTreble && hasBass ? 'both' : hasBass ? 'bass' : 'treble' });
   heartsEl.hidden = true;
+
+  // Phones: show only the keys chosen in Game Settings, so each one is big enough to tap.
+  // Black keys stay only between two neighbouring chosen keys, re-spaced to match.
+  var BLACK_AFTER = ['C', 'D', 'F', 'G', 'A'];   // piano.js draws blacks in this order
+  var WHITE_ORDER = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+  var phoneQuery = window.matchMedia ? window.matchMedia('(max-width: 700px)') : null;
+  function trimPiano() {
+    var trim = !!(phoneQuery && phoneQuery.matches);
+    pianoHost.querySelectorAll('.piano-board').forEach(function (board) {
+      var clef = board.getAttribute('data-clef');
+      var kept = WHITE_ORDER.filter(function (l) {
+        return !trim || pool.indexOf(clef + '_' + l.toLowerCase()) !== -1;
+      });
+      board.querySelectorAll('.piano-key').forEach(function (key) {
+        key.hidden = kept.indexOf(key.textContent.trim()) === -1;
+      });
+      board.querySelectorAll('.piano-black').forEach(function (black, i) {
+        var a = WHITE_ORDER.indexOf(BLACK_AFTER[i]);
+        var ka = kept.indexOf(WHITE_ORDER[a]);
+        var kb = kept.indexOf(WHITE_ORDER[a + 1]);
+        black.hidden = ka === -1 || kb === -1;
+        if (!black.hidden) black.style.left = (kb / kept.length * 100).toFixed(2) + '%';
+      });
+      // Boards share the width in proportion to their key count, so every key is the same size.
+      board.style.flex = trim ? kept.length + ' 1 0' : '';
+      board.style.width = trim ? 'auto' : '';
+      board.style.setProperty('--black-w', trim ? (63 / kept.length).toFixed(2) + '%' : '');
+    });
+  }
+  trimPiano();
+  if (phoneQuery) {
+    if (phoneQuery.addEventListener) phoneQuery.addEventListener('change', trimPiano);
+    else if (phoneQuery.addListener) phoneQuery.addListener(trimPiano);
+  }
 
   // Coins won this round sit next to the score (removed again in stop()).
   var scorePill = scoreEl.parentNode;
@@ -789,7 +827,8 @@ export function startBalloonPop(stage) {
     }
     phase = 'paused';
     setHint(null);
-    showOverlay('Paused', 'Take a break! Press Resume when you are ready.', 'Resume', true);
+    // Pause brings back the opening panel (how to play), with Resume.
+    showOverlay(INTRO_TITLE, INTRO_TEXT, 'Resume', true);
   }
 
   function resume() {
@@ -801,6 +840,27 @@ export function startBalloonPop(stage) {
     }
     frameAt = 0;
     phase = 'playing';
+  }
+
+  // Settings open: freeze (or hold the next round) without the Paused popup;
+  // release() carries on.
+  var held = false;
+  function hold() {
+    if (phase === 'over') {
+      window.clearTimeout(nextRoundTimer);
+      nextRoundTimer = 0;
+      nextRoundOnResume = true;
+    } else if (phase !== 'playing') {
+      return;
+    }
+    held = true;
+    phase = 'paused';
+    setHint(null);
+  }
+  function release() {
+    if (!held) return;
+    held = false;
+    if (phase === 'paused' && overlay.hidden) resume();
   }
 
   // End of a round: a big message that fades on its own, then the next round
@@ -845,13 +905,14 @@ export function startBalloonPop(stage) {
   setSpeakOnPlay(false);
   renderStats();
   measure();
-  showOverlay('Balloon Pop',
-    'Balloons float up to the piano! Play each balloon\'s key just as it reaches its ring to pop it. The closer your timing, the more points! Watch for golden stars and bubbles for bonus points and coins.',
-    'Start', true);
+  if (opts && opts.skipIntro) begin();
+  else showOverlay(INTRO_TITLE, INTRO_TEXT, 'Start', true);
   raf = window.requestAnimationFrame(tick);
 
   return {
     pause: pause,
+    hold: hold,
+    release: release,
     stop: function () {
       setSpeakOnPlay(true);
       window.cancelAnimationFrame(raf);
@@ -860,6 +921,10 @@ export function startBalloonPop(stage) {
       offNote();
       if (observer) observer.disconnect();
       else window.removeEventListener('resize', measure);
+      if (phoneQuery) {
+        if (phoneQuery.removeEventListener) phoneQuery.removeEventListener('change', trimPiano);
+        else if (phoneQuery.removeListener) phoneQuery.removeListener(trimPiano);
+      }
       overlayGo.removeEventListener('click', onGo);
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('visibilitychange', onVisibility);

@@ -103,13 +103,6 @@
   margin-top: 0;
   margin-bottom: 8px;
 }
-.learn-page .learn-heading p {
-  font-size: 17px;
-  font-weight: 700;
-  text-shadow:
-    0 0 4px rgb(255 255 255 / 0.65),
-    0 0 8px rgb(255 255 255 / 0.6);
-}
 
 .learn-page .streak-card {
   padding: 18px 22px 16px;
@@ -686,6 +679,10 @@ a.lesson-node { cursor: pointer; }
 .node-stars .star::after {
   background: url('Star_Full.png') center / contain no-repeat;
 }
+/* Not yet earned: gold outline over the white halo. */
+.node-stars .star.is-empty::after {
+  background-image: url('Star_Empty.png');
+}
 .node-stars .star:nth-child(1) { transform: translate(1px, -2px) rotate(-16deg); }
 .node-stars .star:nth-child(2) { transform: translateY(1px); }
 .node-stars .star:nth-child(3) { transform: translate(-1px, -2px) rotate(16deg); }
@@ -702,8 +699,35 @@ a.lesson-node { cursor: pointer; }
     0 0 8px rgb(255 255 255 / 0.7);
 }
 .learn-page .lesson-node.locked .node-label { color: #6f8aa0; }
+/* The current lesson is marked by its own label (yellow pill) and a pulsing ring,
+   so no extra tag takes space or overlaps neighbours. learn.js still adds .current-tag for screen readers. */
+/* Completed lessons have a stars row under the circle (gap + 22px - 15px overlap = 13px);
+   reserve the same space on the others so every label in a row lines up. */
+.learn-page .lesson-node:not(:has(.node-stars)) .node-circle { margin-bottom: 13px; }
+.learn-page .lesson-node.current .node-label {
+  width: auto;
+  max-width: 100%;
+  margin-top: -2px; /* cancel the pill's top padding so its text lines up with plain labels */
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #ffd35c;
+  color: #6b4a00;
+  font-weight: 700;
+  text-shadow: none;
+  box-shadow: 0 2px 0 #e0b63d;
+}
+.learn-page .lesson-node.current .node-circle { animation: current-pulse 2.2s ease-in-out infinite; }
+@keyframes current-pulse {
+  0%, 100% { outline: 0 solid rgb(255 210 58 / 0.5); outline-offset: 2px; }
+  50% { outline: 6px solid rgb(255 210 58 / 0); outline-offset: 8px; }
+}
 .learn-page .current-tag {
-  margin-top: 2px;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
   padding: 4px 10px;
   background: #ffd35c;
   color: #6b4a00;
@@ -851,10 +875,10 @@ a.lesson-node { cursor: pointer; }
   .learn-page .learn-heading .page-title-lockup {
     grid-area: title;
     align-self: start;
-    font-size: clamp(36px, 10vw, 56px);
   }
   .learn-page .learn-heading p {
     grid-area: copy;
+    margin: 0;
   }
   .learn-page .streak-card {
     display: flex;
@@ -898,6 +922,59 @@ a.lesson-node { cursor: pointer; }
 @media (max-width: 520px) {
   .learn-page .streak-label { display: none; }
   .learn-page .streak-title { gap: 0; }
+  /* Phones: everything a size smaller, three lessons per row. Title/subtitle sizes come from app.css. */
+  /* Compact streak pill beside the title. */
+  /* .learn-intro prefix outranks the later max-width: 700px streak sizes. */
+  .learn-page .learn-intro .streak-card { gap: 4px; padding: 5px 8px; border-radius: 14px; }
+  .learn-page .learn-intro .streak-title { font-size: 11px; }
+  .learn-page .learn-intro .streak-days { gap: 2px; }
+  .learn-page .learn-intro .streak-day { width: 16px; height: 16px; font-size: 8px; border-width: 1.5px; }
+  .learn-page .lesson-section { margin-top: 16px; padding: 10px 8px 12px; border-width: 4px; border-radius: 26px; }
+  .learn-page .lesson-section::before { inset: 6px; border-radius: 20px; }
+  .section-notes { width: 34px; height: 42px; }
+  .big-note { font-size: 38px; }
+  .learn-page .section-header h2 { font-size: 17px; }
+  .learn-page .section-header p { margin-bottom: 8px; font-size: 12px; }
+  /* No progress bar on phones: "3 / 10" + chevron sit on the title row. */
+  .learn-page .section-header { grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; }
+  .learn-page .section-progress {
+    grid-column: auto;
+    gap: 4px;
+    min-width: 0;
+    padding: 2px 0 0;
+  }
+  .learn-page .section-progress .progress-track,
+  .learn-page .section-progress .progress-word { display: none; }
+  .learn-page .section-progress .progress-label { font-size: 12px; }
+  .progress-chevron { width: 22px; height: 22px; }
+  .progress-chevron::after { width: 6px; height: 6px; margin-top: -2px; border-width: 0 2px 2px 0; }
+  .lesson-section.is-collapsed .progress-chevron::after { margin-top: 0; margin-left: -2px; }
+  .learn-page .section-header p { margin-bottom: 4px; }
+  .learn-page .lesson-row {
+    --node-w: 100px;
+    --node-gap: 4px;
+    --row-gap: 12px;
+    grid-template-columns: repeat(3, minmax(0, var(--node-w)));
+  }
+  .learn-page .lesson-node { width: 100%; gap: 4px; }
+  .learn-page .node-circle { width: 54px; height: 54px; font-size: 22px; border-width: 4px; }
+  .lock-badge { width: 20px; height: 20px; right: -6px; bottom: -4px; border-width: 2px; }
+  .check-mark { top: -7px; right: -9px; width: 24px; height: 24px; border-width: 2px; }
+  .node-stars { height: 18px; margin-top: -12px; }
+  .node-stars .star { width: 13px; height: 13px; }
+  /* Row-to-row connectors cross the middle column's label; a soft pill keeps the text clean. */
+  .learn-page .node-label {
+    width: auto; max-width: 100%;
+    padding: 1px 6px; border-radius: 8px;
+    background: rgb(255 255 255 / 0.72);
+    font-size: 11px;
+  }
+  .lesson-squiggle path { stroke-width: 5; stroke-dasharray: 10 8; }
+  /* Only the row-to-row connector fades; the links within a row stay full strength. */
+  .lesson-squiggle .squiggle-wrap { opacity: 0.25; }
+  .learn-page .lesson-node.current .node-label { margin-top: 0; padding: 1px 7px; }
+  /* Stars row here: 4px gap + 18px - 12px overlap. */
+  .learn-page .lesson-node:not(:has(.node-stars)) .node-circle { margin-bottom: 10px; }
 }
 @media (max-width: 700px) {
   .section-notes { width: 44px; height: 52px; }
@@ -916,6 +993,7 @@ a.lesson-node { cursor: pointer; }
 }
 @media (prefers-reduced-motion: reduce) {
   .check-mark { transform: none; }
+  .learn-page .lesson-node.current .node-circle { animation: none; }
   .learn-page .lesson-node.is-unlocking .lock-badge {
     animation-duration: 0.01ms;
   }

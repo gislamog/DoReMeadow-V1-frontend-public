@@ -1,5 +1,5 @@
 import { getLesson, LEARN_PATH, lessonSteps, nextPath } from './curriculum.js?v=23';
-import { mountStaff } from './staff.js?v=48';
+import { mountStaff } from './staff.js?v=49';
 import { mountPiano } from './piano.js?v=35';
 import { startPlayNote } from './activities/playNote.js?v=17';
 import { startPlaceNote } from './activities/placeNote.js?v=11';

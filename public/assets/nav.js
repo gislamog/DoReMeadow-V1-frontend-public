@@ -66,6 +66,15 @@
     });
   }
 
+  // The logo goes back to the Games list while a game is open, and to Learn everywhere else.
+  function setBrandTarget(mount, dest) {
+    var brand = mount.querySelector('.brand');
+    if (!brand) return;
+    var inGame = dest && dest.kind === 'game';
+    brand.setAttribute('href', inGame ? '/games' : '/learn');
+    brand.setAttribute('data-nav', inGame ? 'games' : 'learn');
+  }
+
   function ensureStyles(doc, pageHref) {
     var baseNode = doc.querySelector('base');
     var baseHref = pageHref;
@@ -93,6 +102,20 @@
     nav.classList.remove('is-lesson');
     nav.setAttribute('aria-label', 'Main navigation');
     nav.innerHTML = mainNavHtml;
+    ensureMenuSettings(mount);
+  }
+
+  // Settings lives in the hamburger menu on small screens (the top-bar gear is hidden there by CSS).
+  function ensureMenuSettings(mount) {
+    var nav = mount.querySelector('.main-nav');
+    if (!nav || nav.classList.contains('is-lesson') || nav.querySelector('.menu-settings')) return;
+    var link = document.createElement('a');
+    link.className = 'menu-settings';
+    link.href = '/settings';
+    link.innerHTML =
+      '<span class="nav-icon" aria-hidden="true"><img src="/assets/Settings.png" alt="" width="22" height="22"></span>' +
+      '<span class="nav-label">Settings</span>';
+    nav.appendChild(link);
   }
 
   function activatePage(dest) {
@@ -102,7 +125,7 @@
       coveMod = null;
     }
     if (dest && dest.kind === 'lesson') {
-      import('./lesson.js?v=95').then(function (mod) {
+      import('./lesson.js?v=96').then(function (mod) {
         lessonMod = mod;
         if (mod && typeof mod.boot === 'function') mod.boot();
       });
@@ -110,14 +133,14 @@
     }
     if (lessonMod && typeof lessonMod.teardown === 'function') lessonMod.teardown();
     if (dest && dest.kind === 'game') {
-      import('./game.js?v=32').then(function (mod) {
+      import('./game.js?v=40').then(function (mod) {
         gameMod = mod;
         if (mod && typeof mod.boot === 'function') mod.boot();
       });
       return;
     }
     if (dest && dest.key === 'learn') {
-      import('./learn.js?v=28').then(function (mod) {
+      import('./learn.js?v=30').then(function (mod) {
         if (mod && typeof mod.boot === 'function') mod.boot();
       });
     }
@@ -589,8 +612,11 @@
         });
     }
 
+    ensureMenuSettings(mount);
+
     var dest = destFromPath(location.pathname) || { kind: 'page', key: mount.getAttribute('data-active') };
     setActive(mount, dest.key);
+    setBrandTarget(mount, dest);
 
     function isOpen() {
       return bar.classList.contains('is-open');
@@ -696,6 +722,7 @@
 
           document.title = doc.title;
           setActive(mount, nextDest.key);
+          setBrandTarget(mount, nextDest);
           setOpen(false);
           fitNav();
           if (push) history.pushState({ page: nextDest.key, lesson: nextDest.id || null }, '', nextUrl.pathname);
@@ -721,8 +748,9 @@
       if (!link || link.target && link.target !== '_self') return;
       var href = link.getAttribute('href');
       if (!href || href.charAt(0) === '#') return;
-      if (link.classList.contains('settings')) {
+      if (link.classList.contains('settings') || link.classList.contains('menu-settings')) {
         event.preventDefault();
+        setOpen(false);
         setSettingsOpen(true);
         return;
       }

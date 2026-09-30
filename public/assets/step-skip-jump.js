@@ -297,7 +297,8 @@ function replayClass(node, className) {
   node.classList.add(className);
 }
 
-export function startStepSkipJump(stage) {
+// opts.skipIntro: skip the opening help and start the first question (game.js sets it once seen).
+export function startStepSkipJump(stage, opts) {
   var settings = getGameSettings();
   var pace = PACE[settings.speed] || PACE.normal;
   var pairs = buildPairs(settings);
@@ -782,7 +783,8 @@ export function startStepSkipJump(stage) {
   countEl.textContent = '0 / ' + ROUND;
   // Opening the game shows the help first; it shrinks into the "?" button,
   // then the first question starts.
-  openHelp(false, begin);
+  if (opts && opts.skipIntro) begin();
+  else openHelp(false, begin);
   raf = window.requestAnimationFrame(tick);
 
   return {

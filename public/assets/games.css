@@ -181,6 +181,29 @@
   line-height: 1.15;
 }
 
+.game-card-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+/* Small tag next to a game's name, e.g. "Mobile Friendly". */
+.game-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px 3px 7px;
+  border-radius: 999px;
+  background: #e3f6e8;
+  color: #1f7a45;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.game-pill svg { display: block; flex: none; }
+
 .game-card-body p {
   margin: 0;
   font-size: 13px;
@@ -469,19 +492,112 @@
   }
 }
 
+@media (max-width: 700px) {
+  /* Title and Game Settings share the first row; the subtitle spans below. */
+  .games-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title settings"
+      "copy copy";
+    align-items: center;
+    gap: 6px 10px; /* row gap matches the Learn header */
+    margin-bottom: 14px;
+  }
+  .games-intro .learn-heading { display: contents; }
+  .games-intro .page-title-lockup { grid-area: title; justify-self: start; }
+  .games-intro .learn-heading p { grid-area: copy; margin: 0; }
+  .games-settings-open { grid-area: settings; align-self: center; }
+}
+
 @media (max-width: 560px) {
-  .games-grid {
-    grid-template-columns: 1fr;
+  /* Same compact pill as the Learn page's streak card. */
+  .games-settings-open {
+    min-height: 26px;
+    gap: 4px;
+    padding: 4px 9px 4px 5px;
+    border-radius: 14px;
+    font-size: 11px;
+    box-shadow: 0 4px 14px rgb(16 84 115 / 0.1);
   }
+  .games-settings-open img { width: 17px; height: 17px; }
 
+  /* Compact Daily Challenge: small trophy on the left spanning both rows;
+     title + reward on top, goal + progress bar underneath. */
   .games-daily {
-    padding: 14px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "trophy copy reward"
+      "trophy progress progress";
+    align-items: center;
+    gap: 2px 8px;
+    margin-bottom: 12px;
+    padding: 6px 12px 7px 8px;
+    border-width: 2px;
+    border-radius: 16px;
+    box-shadow: 0 4px 14px rgb(16 84 115 / 0.1);
   }
+  .games-daily-trophy { grid-area: trophy; width: 30px; height: 30px; box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.08); }
+  .games-daily-trophy svg { width: 18px; height: 18px; }
+  .games-daily-copy { grid-area: copy; }
+  .games-daily-copy h2 { font-size: 14px; line-height: 1.2; }
+  .games-daily-copy p { display: none; }
+  .games-daily-reward { grid-area: reward; min-width: 0; flex-direction: row; align-items: center; gap: 3px; }
+  .games-daily-coins img { width: 14px; height: 14px; }
+  .games-daily-coins img + img { display: none; }
+  .games-daily-amount { font-size: 14px; line-height: 1.2; }
+  .games-daily-progress {
+    grid-area: progress;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .games-daily-goal { margin: 0; gap: 4px; font-size: 11px; white-space: nowrap; }
+  .games-daily-goal-icon svg { width: 12px; height: 12px; }
+  .games-daily-track { height: 6px; }
+  .games-daily-count { margin: 0; font-size: 11px; }
 
-  .games-daily-reward {
-    width: 100%;
-    flex-direction: row;
-    justify-content: flex-end;
-    gap: 8px;
-  }
+  /* Two games per row. */
+  .games-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .game-card { border-radius: 18px; }
+  .game-card-body { gap: 4px; padding: 8px 10px 10px; }
+  .game-card-body h3 { font-size: 15px; }
+  .game-card-body p { font-size: 11.5px; line-height: 1.3; }
+  .game-pill { padding: 2px 7px 2px 5px; font-size: 10px; }
+  .game-pill svg { width: 11px; height: 11px; }
+  .game-card-foot { flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .game-best { gap: 4px; font-size: 11px; }
+  .game-best-star { width: 14px; height: 14px; }
+  .game-play { gap: 5px; padding: 5px 11px; font-size: 12px; box-shadow: 0 3px 0 #2a6fd1; }
+  .game-play-icon { border-width: 5px 0 5px 8px; }
+
+  /* Game Settings popup: compact enough to fit one phone screen without scrolling. */
+  .game-settings-modal { padding: 10px; }
+  .game-settings-card { max-height: calc(100dvh - 20px); padding: 12px 12px 12px; border-radius: 22px; }
+  .game-settings-header { gap: 6px; margin: 0 0 8px; }
+  .game-settings-gear { font-size: 24px; }
+  .game-settings-header h2 { font-size: 20px; }
+  .game-settings-close { width: 30px; height: 30px; font-size: 15px; }
+  .game-settings-group { margin-bottom: 8px; }
+  .game-settings-group h3 { gap: 6px; margin: 0 2px 4px; font-size: 15px; }
+  .game-settings-group-icon { font-size: 17px; }
+  .game-settings-panel { padding: 0 10px; border-radius: 12px; }
+  .game-settings-row { gap: 6px; padding: 7px 0; }
+  .game-settings-row:has(.game-toggle) { gap: 10px; }
+  .game-settings-copy strong { font-size: 13px; }
+  .game-settings-copy small { font-size: 10.5px; }
+  .game-note-chips { gap: 4px; }
+  .game-note-chip { width: 30px; height: 30px; border-width: 1.5px; border-radius: 9px; font-size: 13px; }
+  .game-note-chip.is-on { box-shadow: 0 2px 0 #1d6fe0; }
+  .game-speed { padding: 2px; }
+  .game-speed-option { padding: 4px 8px; font-size: 12.5px; }
+  .game-toggle { width: 38px; height: 22px; }
+  .game-toggle-knob { top: 3px; left: 3px; width: 16px; height: 16px; }
+  .game-toggle.is-on .game-toggle-knob { transform: translateX(16px); }
+  .game-settings-hint { min-height: 0; font-size: 11px; }
+  .game-settings-footer { margin-top: 2px; }
+  .game-settings-done { min-width: 100px; min-height: 38px; padding: 6px 20px; font-size: 16px; box-shadow: 0 3px 0 #1d6fe0; }
 }

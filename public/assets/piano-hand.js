@@ -1,13 +1,57 @@
 export var HAND_LETTERS = ['C', 'D', 'E', 'F', 'G'];
 
 /** Right-hand finger art per white-key letter (C = thumb). */
-export var HAND_FINGERS = {
-  C: 'assets/piano-hand-thumb.png?v=1',
-  D: 'assets/piano-hand-index.png?v=1',
-  E: 'assets/piano-hand-middle.png?v=1',
-  F: 'assets/piano-hand-ring.png?v=1',
-  G: 'assets/piano-hand-pinky.png?v=1'
+// Each letter's finger is drawn in orange and split out so it alone can pulse
+// (built by .spark-verify/build-long-hand.py):
+//   piano-hand-<name>.png              hand outline, minus the finger
+//   piano-hand-<name>-finger.png       finger outline
+//   piano-hand-<name>-fill.png         hand fill, minus the finger (solid)
+//   piano-hand-<name>-finger-fill.png  finger fill (solid)
+var FINGER_NAMES = { C: 'thumb', D: 'index', E: 'middle', F: 'ring', G: 'pinky' };
+var FINGER_VERSION = 5;
+
+// The solid fills are shown together at this opacity (FILL alpha 90/255 in the
+// build script), so overlapping pieces never stack darker.
+export var HAND_FILL_OPACITY = 0.353;
+
+// Each finger's base line (where it was cut from the hand), as the line's y at
+// the image's left and right edges, in HAND px. Printed as BASE by
+// .spark-verify/build-long-hand.py. The moving finger is clipped to above it.
+var FINGER_BASE = {
+  C: [530.9, 20.8],
+  D: [309.7, 251.2],
+  E: [182.4, 409.7],
+  F: [2.6, 504.8],
+  G: [-6.2, 507.6]
 };
+
+// CSS clip-path keeping only what's above the finger's base line.
+export function fingerClipForLetter(letter) {
+  var base = FINGER_BASE[String(letter || '').toUpperCase()];
+  if (!base) return 'none';
+  var left = (base[0] / HAND.height) * 100;
+  var right = (base[1] / HAND.height) * 100;
+  return 'polygon(0% -10%, 100% -10%, 100% ' + right + '%, 0% ' + left + '%)';
+}
+
+export var HAND_FINGERS = {};
+Object.keys(FINGER_NAMES).forEach(function (letter) {
+  HAND_FINGERS[letter] = 'assets/piano-hand-' + FINGER_NAMES[letter] + '.png?v=' + FINGER_VERSION;
+});
+
+// The three extra layers for a letter's finger, or null for other letters
+// (which get the plain hand from fingerSrcForLetter, fill included).
+export function fingerLayersForLetter(letter) {
+  var name = FINGER_NAMES[String(letter || '').toUpperCase()];
+  if (!name) return null;
+  var base = 'assets/piano-hand-' + name;
+  var v = '.png?v=' + FINGER_VERSION;
+  return {
+    finger: base + '-finger' + v,
+    fill: base + '-fill' + v,
+    fingerFill: base + '-finger-fill' + v
+  };
+}
 
 export var HAND = {
   src: HAND_FINGERS.C,
@@ -22,8 +66,10 @@ export var HAND = {
   ]
 };
 
+// The finger to press is outlined in orange; other letters get the plain hand.
 export function fingerSrcForLetter(letter) {
-  return 'assets/piano-hand.png?v=3';
+  var key = String(letter || '').toUpperCase();
+  return HAND_FINGERS[key] || 'assets/piano-hand.png?v=5';
 }
 
 export function layoutHand(hand, keys) {

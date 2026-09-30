@@ -89,7 +89,7 @@ dev machine and the production server:
 
 ```
 piano-pogo-game/        <- this repo. Owns /learn, /games, /songs, /store,
-                            /settings, /home, /assets/*.
+                            /home, /assets/*.
 piano-pogo-marketing/   <- static marketing site. Owns "/" and everything not
                             this app's.
 piano-pogo-backend/      <- NestJS + Prisma + Postgres API. Owns /api/*.

@@ -1,3 +1,4 @@
+  <link rel="stylesheet" href="assets/lesson.css?v=84">
 <!doctype html>
 <html lang="en">
 <head>
@@ -11,9 +12,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Fredoka:wght@500;600;700;800&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/logo.png">
-  <link rel="stylesheet" href="assets/app.css?v=55">
-  <link rel="stylesheet" href="assets/lesson.css?v=76">
-  <script src="assets/nav.js?v=41" defer></script>
+  <link rel="stylesheet" href="assets/app.css?v=73">
+  <link rel="stylesheet" href="assets/lesson.css?v=84">
+  <script src="assets/nav.js?v=107" defer></script>
 </head>
 <body>
   <div class="app-bg" aria-hidden="true"></div>
@@ -23,6 +24,12 @@
         <a class="brand" href="/learn" data-nav="learn" aria-label="Piano Pogo">
           <span class="brand-cloud" aria-hidden="true"></span>
           <img class="brand-logo" src="/assets/logo.png" alt="Piano Pogo" fetchpriority="high">
+        </a>
+        <a class="lesson-back" href="/learn" aria-label="Back to Lessons">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14.5 6 8.5 12l6 6"></path>
+          </svg>
+          <span class="nav-label">Back to Lessons</span>
         </a>
         <nav class="main-nav is-lesson" id="site-menu" aria-label="Lesson progress">
           <h1 class="lesson-hud-title" data-hud-title></h1>
@@ -69,7 +76,7 @@
             <h2 class="lesson-card-title">
               <span data-card-title>Find C</span>
             </h2>
-            <p class="lesson-help" data-help>Let's listen to the note C and find it on the piano.</p>
+            <p class="lesson-help" data-help>Middle C sits on a short line below the staff.</p>
 
             <div class="staff-row">
               <div class="staff-panel">

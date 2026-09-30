@@ -10,9 +10,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Fredoka:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/app.css?v=55">
-  <link rel="stylesheet" href="assets/games.css?v=5">
-  <script src="assets/nav.js?v=41" defer></script>
+  <link rel="stylesheet" href="assets/app.css?v=73">
+  <link rel="stylesheet" href="assets/games.css?v=12">
+  <script src="assets/nav.js?v=107" defer></script>
 </head>
 <body>
   <div class="app-bg" aria-hidden="true"></div>
@@ -91,6 +91,10 @@
           </div>
           <p>Play until your hearts run out. Try to beat your best score.</p>
         </div>
+        <button type="button" class="games-settings-open" data-game-settings-open>
+          <img src="assets/game-settings-icon.png?v=1" alt="" width="28" height="28">
+          <span>Game Settings</span>
+        </button>
       </div>
 
       <section class="games-daily" aria-label="Daily Challenge">
@@ -142,9 +146,9 @@
             <div class="game-card-foot">
               <span class="game-best">
                 <img class="game-best-star" src="assets/Star_Full.png" alt="" width="18" height="18">
-                Best: 1,240
+                Best: <span data-best-score="seal-chase">0</span>
               </span>
-              <button type="button" class="game-play"><span class="game-play-icon" aria-hidden="true"></span> Play</button>
+              <a class="game-play" href="/play/seal-chase"><span class="game-play-icon" aria-hidden="true"></span> Play</a>
             </div>
           </div>
         </article>
@@ -157,9 +161,9 @@
             <div class="game-card-foot">
               <span class="game-best">
                 <img class="game-best-star" src="assets/Star_Full.png" alt="" width="18" height="18">
-                Best: 980
+                Best: <span data-best-score="step-skip-jump">0</span>
               </span>
-              <button type="button" class="game-play"><span class="game-play-icon" aria-hidden="true"></span> Play</button>
+              <a class="game-play" href="/play/step-skip-jump"><span class="game-play-icon" aria-hidden="true"></span> Play</a>
             </div>
           </div>
         </article>
@@ -172,9 +176,9 @@
             <div class="game-card-foot">
               <span class="game-best">
                 <img class="game-best-star" src="assets/Star_Full.png" alt="" width="18" height="18">
-                Best: 1,560
+                Best: <span data-best-score="balloon-pop">0</span>
               </span>
-              <button type="button" class="game-play"><span class="game-play-icon" aria-hidden="true"></span> Play</button>
+              <a class="game-play" href="/play/balloon-pop"><span class="game-play-icon" aria-hidden="true"></span> Play</a>
             </div>
           </div>
         </article>
@@ -203,6 +207,21 @@
               <span class="game-best">
                 <img class="game-best-star" src="assets/Star_Full.png" alt="" width="18" height="18">
                 Best: 2,050
+              </span>
+              <button type="button" class="game-play"><span class="game-play-icon" aria-hidden="true"></span> Play</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="game-card">
+          <img class="game-card-art" src="assets/games/repeat-after-me.png" alt="" width="480" height="270">
+          <div class="game-card-body">
+            <h3>Repeat After Me</h3>
+            <p>Listen to the bird's tune, then play it back!</p>
+            <div class="game-card-foot">
+              <span class="game-best">
+                <img class="game-best-star" src="assets/Star_Full.png" alt="" width="18" height="18">
+                Best: 0
               </span>
               <button type="button" class="game-play"><span class="game-play-icon" aria-hidden="true"></span> Play</button>
             </div>

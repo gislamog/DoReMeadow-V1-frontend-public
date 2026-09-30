@@ -12,6 +12,15 @@ var SECTION_3_TOTAL = SECTION_LESSONS[2].length;
 
 var C_TO_G = ['treble_c', 'treble_d', 'treble_e', 'treble_f', 'treble_g'];
 
+// Subtitle for the "Find X" step of each Meet lesson: where the note sits.
+var MEET_FIND_HELP = {
+  C: 'Middle C sits on a short line below the staff.',
+  D: 'D sits in the space just below the staff.',
+  E: 'E sits on the 1st line from the bottom.',
+  F: 'F sits in the 1st space from the bottom.',
+  G: 'G sits on the 2nd line from the bottom.'
+};
+
 function meetLesson(options) {
   var letter = options.letter;
   var lower = letter.toLowerCase();
@@ -33,7 +42,7 @@ function meetLesson(options) {
       {
         id: 'find-' + lower,
         title: 'Find ' + letter,
-        help: "Let's listen to the note " + letter + ' and find it on the piano.',
+        help: MEET_FIND_HELP[letter] || "Let's listen to the note " + letter + ' and find it on the piano.',
         note: 'treble_' + lower,
         repeats: 1,
         visible: 1,

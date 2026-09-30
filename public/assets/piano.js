@@ -1,7 +1,7 @@
-import { play, unlock } from './audio.js';
-import { emit } from './input.js';
+import { play, unlock } from './audio.js?v=7';
+import { emit } from './input.js?v=7';
 import { getNote, noteId } from './notes.js';
-import { HAND, HAND_LETTERS, fingerSrcForLetter, layoutHand } from './piano-hand.js?v=13';
+import { HAND, HAND_FILL_OPACITY, HAND_LETTERS, fingerSrcForLetter, fingerLayersForLetter, fingerClipForLetter, layoutHand } from './piano-hand.js?v=18';
 
 var LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 var BLACK_LEFT = ['14.28%', '28.57%', '57.14%', '71.43%', '85.71%'];
@@ -39,16 +39,72 @@ function bindKeys(root) {
   });
 }
 
+function handLayer(className) {
+  var el = document.createElement('img');
+  el.className = className;
+  el.alt = '';
+  el.setAttribute('aria-hidden', 'true');
+  el.draggable = false;
+  return el;
+}
+
+function setSrc(el, src) {
+  if (src && el.getAttribute('src') !== src) el.src = src;
+}
+
+function matchBox(el, img) {
+  el.style.left = img.style.left;
+  el.style.top = img.style.top;
+  el.style.width = img.style.width;
+  el.style.height = img.style.height;
+}
+
+// Layers, bottom to top:
+//   fill group  hand fill + moving finger fill, both solid, made see-through
+//               together so their overlap never shows darker or as a seam
+//   img         hand outline (or the plain filled hand for other letters)
+//   frame       moving finger outline, clipped at the finger's base line
 function mountHand(host) {
   host.classList.add('has-hand');
-  var img = document.createElement('img');
-  img.className = 'piano-hand';
+
+  var fillGroup = document.createElement('div');
+  fillGroup.className = 'piano-hand-fill';
+  fillGroup.style.opacity = String(HAND_FILL_OPACITY);
+  fillGroup.hidden = true;
+  var handFill = handLayer('piano-hand-fill-layer');
+  var fingerFill = handLayer('piano-hand-fill-layer piano-hand-finger');
+  fillGroup.appendChild(handFill);
+  fillGroup.appendChild(fingerFill);
+  host.appendChild(fillGroup);
+
+  var img = handLayer('piano-hand');
   img.src = fingerSrcForLetter('C');
-  img.alt = '';
-  img.setAttribute('aria-hidden', 'true');
-  img.draggable = false;
   img.hidden = true;
   host.appendChild(img);
+
+  var fingerFrame = document.createElement('div');
+  fingerFrame.className = 'piano-hand-finger-frame';
+  fingerFrame.hidden = true;
+  var finger = handLayer('piano-hand-finger');
+  fingerFrame.appendChild(finger);
+  host.appendChild(fingerFrame);
+
+  function syncFinger() {
+    var layers = fingerLayersForLetter(currentLetter);
+    var off = img.hidden || !layers;
+    fillGroup.hidden = off;
+    fingerFrame.hidden = off;
+    if (layers) {
+      setSrc(handFill, layers.fill);
+      setSrc(fingerFill, layers.fingerFill);
+      setSrc(finger, layers.finger);
+    }
+    fingerFrame.style.clipPath = fingerClipForLetter(currentLetter);
+    matchBox(fillGroup, img);
+    matchBox(fingerFrame, img);
+  }
+
+  var currentLetter = 'C';
 
   function place() {
     if (img.hidden) return;
@@ -71,6 +127,7 @@ function mountHand(host) {
     img.style.top = box.top + 'px';
     img.style.width = box.width + 'px';
     img.style.height = box.height + 'px';
+    syncFinger();
     var boardRect = board.getBoundingClientRect();
     var visibleBottom = box.top + box.height;
     var below = visibleBottom - (boardRect.bottom - hostRect.top);
@@ -78,14 +135,16 @@ function mountHand(host) {
   }
 
   function setHandFinger(letter) {
+    currentLetter = letter;
     var next = fingerSrcForLetter(letter);
-    if (img.getAttribute('src') === next) return;
-    img.src = next;
+    if (img.getAttribute('src') !== next) img.src = next;
+    syncFinger();
   }
 
   function setHandVisible(on) {
     img.hidden = !on;
     host.classList.toggle('has-hand', !!on);
+    syncFinger();
     if (!on) {
       host.style.paddingBottom = '';
       return;

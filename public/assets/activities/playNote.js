@@ -1,4 +1,4 @@
-import { onNote } from '../input.js';
+import { onNote } from '../input.js?v=7';
 
 function shuffle(list) {
   var items = list.slice();

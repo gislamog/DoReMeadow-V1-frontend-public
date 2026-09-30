@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#a7e4f5">
+  <title>Game — Piano Pogo</title>
+  <base href="/">
+  <link rel="preload" href="assets/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Fredoka:wght@500;600;700;800&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/app.css?v=73">
+  <link rel="stylesheet" href="assets/lesson.css?v=84">
+  <link rel="stylesheet" href="assets/game.css?v=18">
+  <script src="assets/nav.js?v=107" defer></script>
+</head>
+<body>
+  <div class="app-bg" aria-hidden="true"></div>
+  <div class="app-screen game-page">
+    <div id="nav-mount" data-active="games">
+      <header class="topbar" id="pogo-topbar">
+        <a class="brand" href="/learn" data-nav="learn" aria-label="Piano Pogo">
+          <span class="brand-cloud" aria-hidden="true"></span>
+          <img class="brand-logo" src="/assets/logo.png" alt="Piano Pogo" fetchpriority="high">
+        </a>
+        <a class="lesson-back" href="/games" aria-label="Back to Games">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14.5 6 8.5 12l6 6"></path>
+          </svg>
+          <span class="nav-label">Back to Games</span>
+        </a>
+        <nav class="main-nav is-lesson" id="site-menu" aria-label="Game">
+          <h1 class="lesson-hud-title" data-hud-title></h1>
+        </nav>
+        <nav class="account-nav" aria-label="Account">
+          <span class="coins" aria-label="245 coins">
+            <span class="coins-icon" aria-hidden="true">
+              <img src="/assets/Coin.png" alt="" width="28" height="28">
+            </span>
+            <span class="nav-label">245</span>
+          </span>
+          <a class="settings" href="/settings" data-nav="settings" aria-label="Settings">
+            <span class="settings-icon" aria-hidden="true">
+              <img src="/assets/Settings.png" alt="" width="26" height="26">
+            </span>
+          <span class="nav-label">Settings</span>
+          </a>
+        </nav>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu">
+          <span class="nav-toggle-bars" aria-hidden="true">
+            <svg viewBox="0 0 18 14" width="18" height="14" focusable="false">
+              <rect width="18" height="2" y="0" rx="1"></rect>
+              <rect width="18" height="2" y="6" rx="1"></rect>
+              <rect width="18" height="2" y="12" rx="1"></rect>
+            </svg>
+          </span>
+        </button>
+      </header>
+    </div>
+    <div id="page-root" data-page="game">
+      <main class="game-main">
+        <section class="game-stage" data-game-stage>
+          <button type="button" class="game-pause" data-game-pause aria-label="Pause">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1.6"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.6"/></svg>
+            <span>Pause</span>
+          </button>
+          <header class="game-hud">
+            <div class="game-stats">
+              <span class="game-hearts" data-game-hearts aria-label="Hearts"></span>
+              <span class="game-score">Score <strong data-game-score>0</strong></span>
+            </div>
+          </header>
+          <div class="game-field" data-game-field></div>
+          <div class="game-piano piano-host" data-game-piano></div>
+          <div class="game-overlay" data-game-overlay hidden>
+            <div class="game-overlay-card" role="dialog" aria-modal="true" aria-labelledby="game-overlay-title">
+              <img class="game-overlay-art" data-game-overlay-art src="assets/games/pogo-seal.png" alt="" width="120" height="120">
+              <h2 id="game-overlay-title" data-game-overlay-title></h2>
+              <p data-game-overlay-text></p>
+              <div class="game-overlay-actions">
+                <a class="game-overlay-secondary" href="/games" data-game-overlay-back>Back to Games</a>
+                <button type="button" class="game-overlay-primary" data-game-overlay-go>
+                  <span data-game-overlay-go-label>Start</span>
+                  <small class="game-overlay-anykey">(or press any key)</small>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

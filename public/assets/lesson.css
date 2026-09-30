@@ -253,6 +253,9 @@ html:has(.lesson-page) body::-webkit-scrollbar {
   display: flex;
   flex-direction: column;
   width: min(980px, 100%);
+  /* Fills the available height so the staff can shrink on short screens;
+     lesson.js trims it to the content when there's spare room below. */
+  align-self: flex-start;
   height: 100%;
   min-height: 0;
   max-height: 100%;
@@ -281,7 +284,9 @@ html:has(.lesson-page) body::-webkit-scrollbar {
   flex-direction: column;
   flex: 1 1 auto;
   min-height: 0;
-  padding: clamp(8px, 1.8vh, 18px) clamp(16px, 3vw, 36px) clamp(8px, 1.6vh, 22px);
+  /* Bottom = top + the title's 6px padding, so the space above the title
+     matches the space below the last row. */
+  padding: clamp(8px, 1.8vh, 18px) clamp(16px, 3vw, 36px) calc(clamp(8px, 1.8vh, 18px) + 6px);
   overflow: hidden;
 }
 
@@ -409,6 +414,48 @@ html:has(.lesson-page) body::-webkit-scrollbar {
 .staff-panel.is-hearing {
   animation: staff-hear-glow 0.7s ease;
 }
+.staff-line-e {
+  stroke: #3c3f42;
+  stroke-width: 3px;
+}
+.staff-line-highlight,
+.staff-line-number-highlight {
+  fill: #ffd45c;
+}
+.staff-space-highlight {
+  fill: #ffd45c;
+}
+.staff-c-ledger-highlight {
+  fill: #ffd45c;
+}
+.staff-c-ledger-highlight-trio {
+  display: none;
+  fill: #ffd45c;
+}
+.pogo-staff.has-c-trio .staff-c-ledger-highlight {
+  display: none;
+}
+.pogo-staff.has-c-trio .staff-c-ledger-highlight-trio {
+  display: block;
+}
+.staff-middle-c-highlight {
+  fill: #ffd45c;
+}
+.staff-middle-c {
+  fill: #35577a;
+  font-family: 'Nunito', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+}
+.staff-line-number {
+  fill: #35577a;
+  font-family: 'Nunito', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+}
+.staff-line-number-one {
+  fill: #35577a;
+}
 
 .staff-host {
   display: block;
@@ -526,7 +573,7 @@ html:has(.lesson-page) body::-webkit-scrollbar {
 .piano-host.has-hand {
   overflow: visible;
 }
-.piano-host.is-meet-c.has-hand {
+.piano-host.is-meet-hand.has-hand {
   padding-bottom: 0 !important;
 }
 .lesson-card:has(.piano-host.has-hand),
@@ -540,6 +587,39 @@ html:has(.lesson-page) body::-webkit-scrollbar {
 .piano-hand[hidden] {
   display: none;
 }
+/* The orange finger (its own layer, see piano.js) dips and releases, then
+   rests: "press this finger down". The rest of the hand stays still. */
+.piano-hand-fill,
+.piano-hand-finger-frame {
+  position: absolute;
+  pointer-events: none;
+}
+.piano-hand-fill { z-index: 5; }
+.piano-hand-fill-layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+}
+.piano-hand-finger-frame { z-index: 7; }
+.piano-hand-finger {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+  animation: hand-press 1.6s ease-in-out infinite;
+}
+@keyframes hand-press {
+  0%, 45%, 100% { transform: translateY(0); }
+  15% { transform: translateY(6px); }
+  30% { transform: translateY(0); }
+}
 
 .lesson-listen-row {
   display: flex;
@@ -550,7 +630,7 @@ html:has(.lesson-page) body::-webkit-scrollbar {
   gap: 14px;
   margin-top: clamp(8px, 2vh, 22px);
 }
-.lesson-card.is-meet-c .lesson-listen-row {
+.lesson-card.is-meet-hand .lesson-listen-row {
   display: none;
 }
 
@@ -1016,7 +1096,8 @@ html:has(.lesson-page) body::-webkit-scrollbar {
   .lesson-speaker.is-playing,
   .hear-btn.is-playing .hear-icon,
   .lesson-speaker.is-playing svg,
-  .staff-panel.is-hearing { animation: none; }
+  .staff-panel.is-hearing,
+  .piano-hand-finger { animation: none; }
   .intro-modal-card { transition: none; }
   .intro-help-btn { animation: none; }
 }

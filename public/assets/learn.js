@@ -1,5 +1,5 @@
-import { loadProgress, markLessonUnlocked, nodeStatus } from './progress.js';
-import { SECTION_LESSONS, lessonPath } from './curriculum.js?v=21';
+import { loadProgress, markLessonUnlocked, nodeStatus } from './progress.js?v=2';
+import { SECTION_LESSONS, lessonPath } from './curriculum.js?v=23';
 
 var PLAYABLE = {};
 SECTION_LESSONS.forEach(function (ids) {

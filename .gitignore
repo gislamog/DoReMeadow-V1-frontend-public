@@ -1,3 +1,4 @@
-# Local-only aliases (see AGENTS-piano-pogo.md); nginx rewrites /learn/* in prod.
+# Local-only aliases (see AGENTS-piano-pogo.md); nginx rewrites /learn/* and /play/* in prod.
 public/learn/
+public/play/
 public/marketing-assets

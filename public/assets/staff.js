@@ -59,11 +59,53 @@ function noteY(note, topForClef) {
   return trebleY(note.stepsFromC, topForClef);
 }
 
-function staffLines(x1, x2, top) {
+function staffLines(x1, x2, top, lineGuide) {
   var html = '';
+  var guideKind = lineGuide;
+  var lineEnd = guideKind ? x2 - LINE_GAP * 2.4 : x2;
+  if (guideKind === 'd' || guideKind === 'f') {
+    var highlightedSpace = guideKind === 'd' ? 1 : 2;
+    var highlightedSpaceY = lineY(top, 4 - highlightedSpace + 1) + LINE_GAP * 0.5;
+    html += '<rect class="staff-space-highlight" x="' + (x1 - LINE_GAP * 0.45).toFixed(1) + '" y="' + (highlightedSpaceY - LINE_GAP * 0.52).toFixed(1) + '" width="' + (lineEnd - x1 + LINE_GAP * 0.9).toFixed(1) + '" height="' + (LINE_GAP * 1.04).toFixed(1) + '" rx="' + (LINE_GAP * 0.52).toFixed(1) + '" />';
+  }
   for (var i = 0; i < 5; i += 1) {
     var y = lineY(top, i);
-    html += '<line class="staff-line" x1="' + x1.toFixed(1) + '" y1="' + y.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke-width="' + LINE_STROKE.toFixed(2) + '" />';
+    var isHighlightedLine = guideKind === 'e' ? i === 4 : guideKind === 'g' ? i === 3 : false;
+    var lineClass = isHighlightedLine ? 'staff-line staff-line-' + guideKind : 'staff-line';
+    if (isHighlightedLine) {
+      html += '<rect class="staff-line-highlight" x="' + (x1 - LINE_GAP * 0.45).toFixed(1) + '" y="' + (y - LINE_GAP * 0.36).toFixed(1) + '" width="' + (lineEnd - x1 + LINE_GAP * 0.9).toFixed(1) + '" height="' + (LINE_GAP * 0.72).toFixed(1) + '" rx="' + (LINE_GAP * 0.36).toFixed(1) + '" />';
+    }
+    html += '<line class="' + lineClass + '" x1="' + x1.toFixed(1) + '" y1="' + y.toFixed(1) + '" x2="' + lineEnd.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke-width="' + LINE_STROKE.toFixed(2) + '" />';
+    if (guideKind && guideKind !== 'd' && guideKind !== 'f') {
+      var number = 5 - i;
+      var numberClass = 'staff-line-number';
+      var numberX = x2 - LINE_GAP * 0.8;
+      if ((number === 1 && guideKind === 'e') || (number === 2 && guideKind === 'g')) {
+        html += '<circle class="staff-line-number-highlight" cx="' + numberX.toFixed(1) + '" cy="' + (y - LINE_GAP * 0.04).toFixed(1) + '" r="' + (LINE_GAP * 0.68).toFixed(1) + '" />';
+      }
+      html += '<text class="' + numberClass + '" x="' + numberX.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="middle" dominant-baseline="middle">' + number + '</text>';
+    }
+  }
+  if (guideKind === 'c') {
+    var cY = lineY(top, 4) + LINE_GAP;
+    var cX = (x1 + x2) / 2;
+    var labelX = x2 - LINE_GAP * 2.2;
+    html += '<rect class="staff-c-ledger-highlight" x="' + (cX - LINE_GAP * 1.45).toFixed(1) + '" y="' + (cY - LINE_GAP * 0.36).toFixed(1) + '" width="' + (LINE_GAP * 2.9).toFixed(1) + '" height="' + (LINE_GAP * 0.72).toFixed(1) + '" rx="' + (LINE_GAP * 0.36).toFixed(1) + '" />';
+    var trioXs = noteXs(3);
+    html += '<rect class="staff-c-ledger-highlight-trio" x="' + (trioXs[0] - LINE_GAP * 1.45).toFixed(1) + '" y="' + (cY - LINE_GAP * 0.36).toFixed(1) + '" width="' + (trioXs[2] - trioXs[0] + LINE_GAP * 2.9).toFixed(1) + '" height="' + (LINE_GAP * 0.72).toFixed(1) + '" rx="' + (LINE_GAP * 0.36).toFixed(1) + '" />';
+    html += '<rect class="staff-middle-c-highlight" x="' + (labelX - LINE_GAP * 2.15).toFixed(1) + '" y="' + (cY - LINE_GAP * 0.55).toFixed(1) + '" width="' + (LINE_GAP * 4.3).toFixed(1) + '" height="' + (LINE_GAP * 1.1).toFixed(1) + '" rx="' + (LINE_GAP * 0.55).toFixed(1) + '" />';
+    html += '<text class="staff-middle-c" x="' + labelX.toFixed(1) + '" y="' + cY.toFixed(1) + '" text-anchor="middle" dominant-baseline="middle">Middle C</text>';
+  }
+  if (guideKind === 'd' || guideKind === 'f') {
+    var dX = x2 - LINE_GAP * 0.8;
+    for (var space = 0; space < 6; space += 1) {
+      var spaceNumber = space + 1;
+      var spaceY = lineY(top, 4 - space) + LINE_GAP * 0.5;
+      if (spaceNumber === highlightedSpace) {
+        html += '<circle class="staff-line-number-highlight" cx="' + dX.toFixed(1) + '" cy="' + (spaceY - LINE_GAP * 0.04).toFixed(1) + '" r="' + (LINE_GAP * 0.68).toFixed(1) + '" />';
+      }
+      html += '<text class="staff-line-number" x="' + dX.toFixed(1) + '" y="' + spaceY.toFixed(1) + '" text-anchor="middle" dominant-baseline="middle">' + spaceNumber + '</text>';
+    }
   }
   return html;
 }
@@ -236,6 +278,7 @@ export function mountStaff(element, options) {
     };
   }
   var mode = (options && options.clef) || 'treble';
+  var lineGuide = options && options.lineGuide;
   if (mode === 'both') mode = 'grand';
   var grand = mode === 'grand';
   var svg = null;
@@ -257,19 +300,18 @@ export function mountStaff(element, options) {
         '<feColorMatrix type="matrix" values="0 0 0 0 0.788  0 0 0 0 0.537  0 0 0 0 0.071  0 0 0 1 0"/>' +
       '</filter>' +
     '</defs>';
-
   function staffInner() {
     var x1 = STAFF_LEFT;
     var x2 = STAFF_RIGHT;
     var inner = defs;
     if (grand) {
       inner += brace(STAFF_TOP, lineY(GRAND_BASS_TOP, 4));
-      inner += staffLines(x1, x2, STAFF_TOP);
+      inner += staffLines(x1, x2, STAFF_TOP, lineGuide);
       inner += clefGlyph('treble', STAFF_TOP);
-      inner += staffLines(x1, x2, GRAND_BASS_TOP);
+      inner += staffLines(x1, x2, GRAND_BASS_TOP, false);
       inner += clefGlyph('bass', GRAND_BASS_TOP);
     } else {
-      inner += staffLines(x1, x2, STAFF_TOP);
+      inner += staffLines(x1, x2, STAFF_TOP, lineGuide);
       inner += clefGlyph(mode, STAFF_TOP);
     }
     return inner;
@@ -359,6 +401,7 @@ export function mountStaff(element, options) {
     }
     layer.innerHTML = html;
     layer.classList.toggle('has-many', ids.length > 1);
+    if (svg) svg.classList.toggle('has-c-trio', lineGuide === 'c' && ids.length === 3);
     var current = state && typeof state.current === 'number' ? state.current : 0;
     var doneCount = state && typeof state.doneCount === 'number' ? state.doneCount : 0;
     layer.querySelectorAll('.staff-note').forEach(function (el, index) {

@@ -240,6 +240,229 @@
   border-color: transparent transparent transparent #fff;
 }
 
+/* "Game Settings" button, top right of the page; same pill as the top-nav
+   Settings button. Settings apply to every game. */
+.games-settings-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: center;
+  min-height: 48px;
+  padding: 6px 20px 6px 14px;
+  border: 0;
+  border-radius: 100px;
+  background: #fff;
+  color: #1d4b6e;
+  font: 800 16px 'Nunito', sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgb(16 84 115 / 0.12);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+.games-settings-open img { display: block; width: 28px; height: 28px; }
+@media (max-width: 700px) {
+  /* The intro stacks here; keep the button left-aligned under the title. */
+  .games-settings-open { align-self: flex-start; }
+}
+.games-settings-open:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgb(16 84 115 / 0.16); }
+
+/* Game settings popup: styled like the top-nav Settings drawer (app.css) and
+   the Learn page's unlock popup (learn.css). */
+.game-settings-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.game-settings-modal[hidden] { display: none; }
+.game-settings-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(12 48 72 / 0.46);
+}
+.game-settings-card {
+  position: relative;
+  width: min(560px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: 18px 20px 20px;
+  border-radius: 28px;
+  background: #fffdf8;
+  box-shadow: 0 18px 40px rgb(16 84 115 / 0.22);
+  color: #123b63;
+}
+.game-settings-svg { display: block; width: 1em; height: 1em; }
+.game-settings-header {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 2px 0 16px;
+}
+.game-settings-gear { font-size: 34px; line-height: 1; color: #102e4d; }
+.game-settings-gear .game-settings-svg { stroke-width: 2.4; }
+.game-settings-header h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-family: 'Baloo 2', 'Nunito', sans-serif;
+  font-size: 28px;
+  line-height: 1.05;
+  color: #123b63;
+}
+.game-settings-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #e7f4fb;
+  color: #17476c;
+  font-size: 20px;
+  cursor: pointer;
+}
+.game-settings-close:hover { background: #d7ecf8; }
+.game-settings-group { margin: 0 0 13px; }
+.game-settings-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 2px 7px;
+  font-family: 'Baloo 2', 'Nunito', sans-serif;
+  font-size: 20px;
+  line-height: 1.1;
+  color: #123b63;
+}
+.game-settings-group-icon { display: inline-flex; font-size: 23px; color: #1599e2; }
+.game-settings-panel {
+  padding: 2px 12px;
+  border: 1px solid #edf0f4;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 3px 10px rgb(34 83 112 / 0.06);
+}
+.game-settings-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+}
+.game-settings-row + .game-settings-row { border-top: 1px solid #edf0f4; }
+.game-settings-copy { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.game-settings-copy strong { font-size: 15px; font-weight: 800; line-height: 1.15; color: #183f65; }
+.game-settings-copy small { font-size: 12px; font-weight: 600; line-height: 1.25; color: #66849b; }
+.game-note-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.game-note-chip {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 2px solid #d9e3ed;
+  border-radius: 11px;
+  background: #fff;
+  color: #8ba2b6;
+  font: 800 15px 'Nunito', sans-serif;
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+.game-note-chip:hover { border-color: #b9d3ea; color: #3f6f97; }
+.game-note-chip.is-on {
+  border-color: #2f86ff;
+  background: #2f86ff;
+  color: #fff;
+  box-shadow: 0 3px 0 #1d6fe0;
+}
+.game-note-chip:active { transform: translateY(2px); }
+.game-speed {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid #d9e3ed;
+  border-radius: 999px;
+  background: #eef5fb;
+}
+.game-speed-option {
+  min-width: 72px;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #1d4b6e;
+  font: 800 14px 'Nunito', sans-serif;
+  cursor: pointer;
+}
+.game-speed-option.is-on {
+  background: #2f86ff;
+  color: #fff;
+  box-shadow: 0 2px 0 #1d6fe0;
+}
+/* Same switch as the Settings drawer (.settings-switch in app.css). */
+.game-toggle {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #bccbd4;
+  cursor: pointer;
+  transition: background 160ms ease;
+}
+.game-toggle-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
+  transition: transform 160ms ease;
+}
+.game-toggle.is-on { background: #3fa4f1; }
+.game-toggle.is-on .game-toggle-knob { transform: translateX(20px); }
+.game-toggle:focus-visible,
+.game-note-chip:focus-visible,
+.game-speed-option:focus-visible,
+.game-settings-close:focus-visible,
+.game-settings-done:focus-visible,
+.games-settings-open:focus-visible { outline: 2px solid #168fe1; outline-offset: 2px; }
+.game-settings-hint {
+  min-height: 18px;
+  margin: 0 2px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #d0473a;
+}
+.game-settings-footer { display: flex; justify-content: flex-end; margin-top: 4px; }
+.game-settings-done {
+  min-width: 132px;
+  min-height: 48px;
+  padding: 10px 28px;
+  border: 0;
+  border-radius: 999px;
+  background: #2f86ff;
+  color: #fff;
+  font: 800 18px 'Fredoka', 'Nunito', sans-serif;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #1d6fe0;
+}
+.game-settings-done:hover { background: #247af4; }
+.game-settings-done:active { transform: translateY(2px); box-shadow: 0 2px 0 #1d6fe0; }
+
+@media (max-width: 560px) {
+  .game-settings-card { padding: 16px 14px 18px; }
+  .game-settings-header h2 { font-size: 24px; }
+  .game-settings-row { grid-template-columns: 1fr; gap: 8px; }
+  .game-settings-row:has(.game-toggle) { grid-template-columns: minmax(0, 1fr) auto; }
+  .game-speed { display: flex; }
+  .game-speed-option { flex: 1; min-width: 0; }
+}
+
 @media (max-width: 900px) {
   .games-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

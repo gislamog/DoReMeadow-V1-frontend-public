@@ -75,7 +75,8 @@ button:focus-visible, a:focus-visible { outline: 3px solid #087a9d; outline-offs
   display: flex; align-items: flex-start; justify-content: space-between;
   gap: 14px; width: 100%; min-height: 56px;
   max-width: 1440px; margin-inline: auto;
-  padding: 4px 8px;
+  /* Right side matches the logo's visible left gap: 186px box around a 146px-wide logo adds 20px. */
+  padding: 4px 28px 4px 8px;
   background: transparent;
 }
 .topbar, .topbar * { user-select: none; -webkit-user-select: none; caret-color: transparent; }
@@ -143,6 +144,28 @@ button:focus-visible, a:focus-visible { outline: 3px solid #087a9d; outline-offs
   grid-column: 3;
   justify-self: end;
 }
+/* Out of flow so the brand, title and account buttons keep their exact positions.
+   Left = topbar padding-left + brand width; top centers it on the 84px brand row. */
+.lesson-back {
+  position: absolute;
+  top: 22px;
+  left: 194px;
+  display: inline-flex; align-items: center; gap: 4px;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 6px 20px 6px 14px;
+  border-radius: 100px;
+  background: #fff;
+  color: #1d4b6e;
+  font-weight: 800;
+  font-size: 16px;
+  white-space: nowrap;
+  box-shadow: 0 8px 22px rgb(16 84 115 / 0.12);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+.lesson-back:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgb(16 84 115 / 0.16); }
+.lesson-back svg { display: block; flex: 0 0 auto; }
+.topbar:not(:has(.main-nav.is-lesson)) .lesson-back { display: none; }
 .main-nav .lesson-hud-title {
   margin: 0;
   font-family: 'Fredoka', 'Baloo 2', sans-serif;
@@ -227,6 +250,14 @@ button:focus-visible, a:focus-visible { outline: 3px solid #087a9d; outline-offs
 }
 .nav-icon { display: inline-flex; width: 22px; height: 22px; }
 .nav-icon svg { width: 100%; height: 100%; }
+/* Set by nav.js when the full-label tabs would push Settings past the right gap. */
+@media (min-width: 993px) {
+  .topbar.is-compact .main-nav a { gap: 0; padding: 10px 14px; }
+  .topbar.is-compact .main-nav .nav-label {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+  }
+}
 
 .account-nav { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; min-height: 84px; }
 .coins {
@@ -373,7 +404,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #087a9d; outline-offs
   font-size: 10px; font-weight: 800;
 }
 
-@media (max-width: 1050px) {
+@media (max-width: 992.99px) {
   .nav-toggle {
     display: inline-flex; align-items: center; justify-content: center;
     align-self: center;
@@ -421,16 +452,17 @@ button:focus-visible, a:focus-visible { outline: 3px solid #087a9d; outline-offs
     justify-content: flex-start; width: 100%; min-height: 44px;
     padding: 10px 12px; font-size: 15px; border-radius: 12px;
   }
-  .account-nav { margin-left: auto; min-height: 62px; }
+  .account-nav { margin-left: auto; }
   .nav-toggle { margin-left: 0; }
-  .brand { width: 132px; height: 62px; }
-  .brand-logo { height: 56px; }
   .coins { min-height: 40px; padding: 4px 20px; font-size: 15px; }
   .coins-icon, .coins-icon img { width: 26px; height: 26px; }
   .settings { min-height: 40px; padding: 4px 20px; font-size: 15px; }
   .settings-icon, .settings-icon img { width: 26px; height: 26px; }
+  .lesson-back { font-size: 15px; }
 }
 @media (max-width: 1280px) {
+  .lesson-back .nav-label { display: none; }
+  .lesson-back { justify-content: center; min-width: 48px; padding: 6px; }
   .settings .nav-label { display: none; }
   .settings {
     justify-content: center;
@@ -442,11 +474,140 @@ button:focus-visible, a:focus-visible { outline: 3px solid #087a9d; outline-offs
 }
 @media (max-width: 700px) {
   .settings { min-width: 40px; min-height: 40px; padding: 4px; }
+  .lesson-back { top: 25px; left: 198px; min-width: 40px; min-height: 40px; padding: 4px; }
   .main-nav { right: 12px; }
   .app-screen { padding: calc(118px + env(safe-area-inset-top)) 12px 40px; }
   #nav-mount { padding-inline: 12px; }
-  .topbar { padding: 3px 12px; }
+  .topbar { padding: 3px 32px 3px 12px; }
   .learn-intro { flex-direction: column; }
   .streak-card { width: 100%; }
 }
+/* Phones: the full-size logo can't fit beside coins, settings, and the menu button. */
+@media (max-width: 480px) {
+  .brand { width: 132px; height: 62px; }
+  .brand-logo { height: 56px; }
+  .account-nav { min-height: 62px; }
+  .lesson-back { top: 14px; left: 144px; }
+  .topbar { padding-right: 24px; } /* 12px + (132px box - 108px logo) / 2 */
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+
+.settings-drawer { position: fixed; inset: 0; z-index: 120; pointer-events: none; visibility: hidden; }
+.settings-drawer.is-open { pointer-events: auto; visibility: visible; }
+.settings-drawer-backdrop { position: absolute; inset: 0; background: rgb(12 48 72 / 0.46); opacity: 0; transition: opacity 180ms ease; }
+.settings-drawer.is-open .settings-drawer-backdrop { opacity: 1; }
+.settings-drawer-panel { position: absolute; top: 0; right: 0; width: min(560px, 100%); height: 100%; box-sizing: border-box; overflow-x: hidden; overflow-y: auto; padding: 16px 18px 14px; background: #fffdf8; border-radius: 22px 0 0 22px; box-shadow: -12px 0 34px rgb(16 84 115 / 0.2); transform: translateX(100%); transition: transform 220ms ease; }
+.settings-drawer.is-open .settings-drawer-panel { transform: translateX(0); }
+.settings-drawer-close { position: absolute; top: 16px; right: 13px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #e7f4fb; color: #17476c; font-size: 26px; line-height: 1; cursor: pointer; }
+.settings-drawer-heading { display: flex; align-items: center; gap: 9px; margin: 3px 42px 17px 2px; color: #123b63; }
+.settings-drawer-heading h2 { margin: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 30px; line-height: 1; }
+.settings-drawer-gear { font-size: 38px; line-height: 1; color: #102e4d; }
+.settings-svg-icon { display: block; width: 1em; height: 1em; flex: 0 0 auto; }
+.settings-drawer-close .settings-svg-icon { width: 20px; height: 20px; }
+.settings-drawer-gear .settings-svg-icon { width: 1em; height: 1em; stroke-width: 2.4; }
+.settings-group { margin: 0 0 13px; }
+.settings-input-group { margin-bottom: 0; }
+.settings-group h3 { display: flex; align-items: center; gap: 8px; margin: 0 2px 7px; color: #123b63; font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 20px; line-height: 1.1; }
+.settings-section-icon { display: inline-flex; width: 25px; justify-content: center; color: #1599e2; font-size: 23px; }
+.settings-section-icon .settings-svg-icon { width: 23px; height: 23px; stroke-width: 2.1; }
+.settings-card { padding: 9px 10px; border: 1px solid #edf0f4; border-radius: 14px; background: #fff; box-shadow: 0 3px 10px rgb(34 83 112 / 0.06); }
+.settings-sound-card { margin: 0 0 6px; }
+.settings-sound-head { display: flex; align-items: center; gap: 10px; min-height: 38px; color: #20476c; }
+.settings-icon-tile { display: flex; flex: 0 0 39px; width: 39px; height: 39px; align-items: center; justify-content: center; border-radius: 50%; background: #eaf6ff; color: #238be2; font-size: 21px; }
+.settings-icon-tile .settings-svg-icon { width: 23px; height: 23px; stroke-width: 1.9; }
+.settings-sound-head > span:last-child, .settings-volume-copy, .settings-choice-copy, .settings-input-copy { display: flex; min-width: 0; flex-direction: column; gap: 1px; }
+.settings-sound-head strong, .settings-volume-copy strong, .settings-choice strong, .settings-input strong { color: #183f65; font-size: 14px; line-height: 1.15; }
+.settings-sound-head small, .settings-volume-copy small, .settings-choice small, .settings-input small { color: #66849b; font-size: 11px; line-height: 1.25; }
+.settings-volume-row { display: grid; grid-template-columns: minmax(88px, 1.1fr) 38px minmax(70px, 1fr) 72px; align-items: center; gap: 8px; color: #527696; line-height: 1.2; }
+.settings-volume-toggle { display: flex; width: 38px; height: 38px; align-items: center; justify-content: center; border: 1px solid #d9e8f3; border-radius: 50%; background: #f1f8fc; color: #248fe0; cursor: pointer; }
+.settings-volume-toggle .settings-svg-icon { width: 19px; height: 19px; stroke-width: 2; }
+.settings-volume-toggle.is-muted { border-color: #e0e6eb; background: #f2f5f7; color: #879ba9; }
+.settings-volume-row input[type="range"] { width: 100%; height: 20px; margin: 0; appearance: none; background: transparent; cursor: pointer; }
+.settings-volume-row input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 99px; background: linear-gradient(90deg, #238be2 0 var(--range-value, 75%), #d5dfeb var(--range-value, 75%) 100%); }
+.settings-volume-row input[type="range"]::-moz-range-track { height: 8px; border-radius: 99px; background: #d5dfeb; }
+.settings-volume-row input[type="range"]::-moz-range-progress { height: 8px; border-radius: 99px; background: #238be2; }
+.settings-volume-row input[type="range"]::-webkit-slider-thumb { width: 17px; height: 17px; margin-top: -4.5px; appearance: none; border: 2px solid #238be2; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(20 65 105 / 0.2); }
+.settings-volume-row input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border: 2px solid #238be2; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(20 65 105 / 0.2); }
+.settings-volume-row input[type="range"]:focus-visible { outline: 2px solid #238be2; outline-offset: 2px; border-radius: 99px; }
+.settings-volume-row input[type="range"]:disabled, .settings-volume-number:disabled, .settings-volume-toggle:disabled { cursor: not-allowed; opacity: 0.45; }
+.settings-volume-number { width: 100%; height: 34px; padding: 4px 6px; border: 1px solid #d9e3ed; border-radius: 8px; background: #fff; color: #153e64; font: 700 13px 'Nunito', sans-serif; text-align: center; }
+.settings-volume-number::-webkit-inner-spin-button, .settings-volume-number::-webkit-outer-spin-button { opacity: 1; }
+.settings-volume-number:focus-visible { outline: 2px solid #238be2; outline-offset: 1px; }
+.settings-note { display: flex; align-items: flex-start; gap: 7px; margin: 7px 0 0; padding: 7px 8px; border-radius: 8px; background: #e9f5ff; color: #28638d; font-size: 10px; line-height: 1.25; }
+.settings-note span { flex: 0 0 auto; }
+.settings-note .settings-svg-icon { width: 14px; height: 14px; stroke-width: 2.1; }
+.settings-help-card { padding: 8px 9px; }
+.settings-choice { display: flex; width: 100%; align-items: center; gap: 9px; padding: 0; border: 0; background: transparent; color: #214a70; text-align: left; cursor: pointer; }
+.settings-choice:hover .settings-choice-copy strong { color: #087fc8; }
+.settings-voice-row.is-disabled { opacity: 0.45; }
+.settings-voice-select:disabled { cursor: not-allowed; }
+.settings-voice-row { display: grid; grid-template-columns: minmax(88px, auto) minmax(0, 1fr); align-items: center; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #edf0f4; }
+.settings-voice-row strong { color: #183f65; font-size: 14px; line-height: 1.15; }
+.settings-voice-row small { color: #66849b; font-size: 11px; line-height: 1.25; }
+.settings-voice-select { width: 100%; min-width: 0; height: 34px; padding: 4px 6px; border: 1px solid #d9e3ed; border-radius: 8px; background: #fff; color: #153e64; font: 700 13px 'Nunito', sans-serif; }
+.settings-voice-select:focus-visible { outline: 2px solid #238be2; outline-offset: 1px; }
+.settings-help-icon { display: flex; flex: 0 0 38px; width: 38px; height: 38px; align-items: center; justify-content: center; border-radius: 50%; background: #eaf6ff; color: #208de0; font-weight: 900; letter-spacing: 0; }
+.settings-help-icon .settings-svg-icon { width: 22px; height: 22px; fill: none; stroke-width: 1.8; }
+.settings-switch { position: relative; flex: 0 0 46px; width: 46px; height: 26px; margin-left: auto; border-radius: 999px; background: #bccbd4; transition: background 160ms ease; }
+.settings-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.2); transition: transform 160ms ease; }
+.settings-choice.is-on .settings-switch { background: #3fa4f1; }
+.settings-choice.is-on .settings-switch::after { transform: translateX(20px); }
+.settings-choice:focus-visible, .settings-input:focus-visible, .settings-input-choice:focus-visible, .settings-midi-detect:focus-visible, .settings-drawer-close:focus-visible { outline: 2px solid #168fe1; outline-offset: 2px; }
+.settings-input-list { display: flex; flex-direction: column; gap: 5px; }
+.settings-input { display: flex; min-height: 47px; width: 100%; align-items: center; gap: 8px; padding: 6px 9px; border: 1px solid #edf0f4; border-radius: 12px; background: #fff; color: #214a70; text-align: left; cursor: pointer; box-shadow: 0 2px 8px rgb(34 83 112 / 0.05); }
+.settings-input:hover { border-color: #5ab7ed; }
+.settings-radio { width: 19px; height: 19px; flex: 0 0 19px; box-sizing: border-box; border: 2px solid #99b4c7; border-radius: 50%; }
+.settings-input.is-selected { border-color: #3fa4f1; background: #edf8ff; }
+.settings-input.is-selected .settings-radio, .settings-input-choice.is-selected .settings-radio { border-color: #168fe1; box-shadow: inset 0 0 0 4px #fff; background: #168fe1; }
+.settings-input-icon { display: flex; width: 27px; flex: 0 0 27px; justify-content: center; color: #167fc4; font-size: 22px; line-height: 1; }
+.settings-input-icon .settings-svg-icon { width: 22px; height: 22px; stroke-width: 1.9; }
+.settings-input-copy { flex: 1; }
+.settings-midi-card { margin: 5px 0 0 28px; padding: 7px 8px; border: 1px solid #e6f0eb; border-radius: 10px; background: #f7fcfa; }
+.settings-midi-status { display: flex; min-height: 22px; align-items: center; gap: 6px; color: #214a70; font-size: 11px; font-weight: 700; }
+.settings-midi-dot { width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; background: #a9b7c0; }
+.settings-drawer.has-midi .settings-midi-dot { background: #32bc73; }
+.settings-midi-badge { margin-left: auto; padding: 2px 6px; border: 1px solid #c9dbe8; border-radius: 99px; color: #476f8b; font-size: 9px; font-weight: 700; }
+.settings-midi-badge[hidden] { display: none; }
+.settings-midi-detect { display: block; width: 100%; min-height: 30px; margin: 5px 0 0; border: 1px solid #248fe0; border-radius: 999px; background: #fff; color: #1d76b7; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.settings-midi-help { margin: 5px 0 0; color: #66849b; font-size: 10px; text-align: center; }
+@media (max-width: 520px) { .settings-drawer-panel { width: 100%; padding: 15px 14px 20px; border-radius: 0; } .settings-volume-row { grid-template-columns: minmax(78px, 1.1fr) 34px minmax(56px, 1fr) 64px; gap: 5px; } .settings-volume-toggle { width: 34px; height: 34px; } .settings-volume-number { height: 32px; padding: 3px 4px; } .settings-volume-copy strong { font-size: 13px; } .settings-volume-copy small { font-size: 10px; } }
+@media (max-height: 650px) { .settings-drawer-panel { padding-top: 12px; } .settings-drawer-heading { margin-bottom: 12px; } .settings-group { margin-bottom: 9px; } }
+.settings-input-row { display: flex; min-width: 0; align-items: stretch; gap: 4px; padding: 0 4px 0 0; cursor: default; }
+.settings-input-row:has(.settings-input-choice.is-selected) { border-color: #3fa4f1; background: #edf8ff; }
+.settings-input-choice { display: flex; flex: 1; min-width: 0; min-height: 45px; align-items: center; gap: 8px; padding: 6px 8px; border: 0; border-radius: 10px; background: transparent; color: #214a70; font: inherit; text-align: left; cursor: pointer; }
+.settings-input-choice:hover { background: rgb(255 255 255 / 0.7); }
+.settings-configure { display: flex; flex: 0 0 auto; align-items: center; gap: 5px; margin: 4px 0; padding: 6px 9px; border: 0; border-left: 1px solid #d8e4ed; border-radius: 0; background: transparent; color: #1d76b7; font: 700 12px 'Nunito', sans-serif; cursor: pointer; }
+.settings-configure:hover { color: #075d99; background: rgb(255 255 255 / 0.5); }
+.settings-configure .settings-svg-icon { width: 16px; height: 16px; }
+.keyboard-config-overlay { position: fixed; inset: 0; z-index: 150; display: none; align-items: center; justify-content: center; }
+.keyboard-config-overlay.is-open { display: flex; }
+.keyboard-config-backdrop { position: absolute; inset: 0; background: rgb(10 39 63 / 0.58); backdrop-filter: blur(2px); }
+.keyboard-config-dialog { position: relative; z-index: 1; width: min(960px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; padding: 23px 24px 18px; border: 1px solid #dbe8ef; border-radius: 18px; background: #fffdf8; color: #123b63; box-shadow: 0 24px 70px rgb(5 35 59 / 0.3); }
+.keyboard-config-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 18px; }
+.keyboard-config-header h2 { margin: 0; color: #123b63; font: 800 27px/1.1 'Baloo 2', 'Nunito', sans-serif; }
+.keyboard-config-header p { min-height: 20px; margin: 5px 0 0; color: #66849b; font-size: 13px; }
+.keyboard-config-close { display: flex; flex: 0 0 36px; width: 36px; height: 36px; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: #eaf5fb; color: #17476c; cursor: pointer; }
+.keyboard-config-close .settings-svg-icon { width: 19px; height: 19px; }
+.keyboard-config-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.keyboard-config-hand h3 { margin: 0 0 8px; color: #527696; font: 800 12px/1.2 'Nunito', sans-serif; text-align: center; }
+.key-mapping-board { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); height: 184px; overflow: hidden; border: 2px solid #2c5b7a; border-radius: 11px; background: #edf6fb; }
+.key-mapping-key { position: relative; display: flex; min-width: 0; align-items: center; justify-content: flex-end; flex-direction: column; gap: 8px; padding: 0 2px 12px; border: 0; border-right: 1px solid #c7d5df; background: #fff; color: #244b6b; font: inherit; cursor: pointer; }
+.key-mapping-key:last-of-type { border-right: 0; }
+.key-mapping-key:hover { background: #f4faff; }
+.key-mapping-key:focus-visible, .keyboard-config-close:focus-visible, .keyboard-config-reset:focus-visible, .keyboard-config-done:focus-visible, .settings-configure:focus-visible { outline: 2px solid #168fe1; outline-offset: 2px; }
+.key-mapping-cap { position: absolute; top: calc(51% + 8px); z-index: 4; display: flex; min-width: 36px; height: 36px; align-items: center; justify-content: center; padding: 0 4px; border: 2px solid #bbd0df; border-radius: 8px; background: #eef6fb; color: #183f65; font-size: 16px; font-weight: 800; }
+.key-mapping-note { position: relative; z-index: 4; font-size: 16px; font-weight: 800; }
+.key-mapping-black-keys { position: absolute; z-index: 3; inset: 0 0 auto; height: 51%; pointer-events: none; }
+.key-mapping-black-keys i { position: absolute; top: 0; width: 6.4%; height: 100%; border: 1px solid #071e30; border-radius: 0 0 6px 6px; background: #183247; box-shadow: 0 4px 6px rgb(14 42 62 / 0.18); }
+.key-mapping-black-keys i:nth-child(1) { left: calc(14.285% - 3.2%); }
+.key-mapping-black-keys i:nth-child(2) { left: calc(28.57% - 3.2%); }
+.key-mapping-black-keys i:nth-child(3) { left: calc(57.14% - 3.2%); }
+.key-mapping-black-keys i:nth-child(4) { left: calc(71.43% - 3.2%); }
+.key-mapping-black-keys i:nth-child(5) { left: calc(85.71% - 3.2%); }
+.key-mapping-key.is-listening .key-mapping-cap { border-color: #e0aa29; background: #fff0c4; box-shadow: 0 0 0 3px rgb(246 196 69 / 0.22); }
+.keyboard-config-footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; }
+.keyboard-config-reset, .keyboard-config-done { min-height: 42px; padding: 8px 16px; border-radius: 10px; font: 800 14px 'Nunito', sans-serif; cursor: pointer; }
+.keyboard-config-reset { border: 1px solid #c9dce9; background: #fff; color: #28638d; }
+.keyboard-config-done { min-width: 108px; border: 1px solid #d4a62f; background: #f6c445; color: #183653; box-shadow: 0 3px 0 #dfa92d; }
+@media (max-width: 760px) { .keyboard-config-dialog { width: calc(100vw - 24px); max-height: calc(100vh - 24px); padding: 17px 15px 14px; } .keyboard-config-header h2 { font-size: 22px; } .keyboard-config-layout { grid-template-columns: minmax(0, 1fr); gap: 14px; } .key-mapping-board { height: 148px; } .key-mapping-cap { top: calc(51% + 4px); min-width: 32px; height: 32px; font-size: 14px; } .key-mapping-key { padding-bottom: 9px; } }
+@media (max-width: 400px) { .settings-configure { gap: 3px; padding-inline: 7px; font-size: 11px; } .keyboard-config-header h2 { font-size: 20px; } .key-mapping-board { height: 132px; } .key-mapping-cap { top: calc(51% + 4px); min-width: 28px; height: 30px; padding-inline: 2px; } }

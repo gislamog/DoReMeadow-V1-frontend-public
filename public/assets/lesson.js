@@ -1,16 +1,25 @@
-import { getLesson, LEARN_PATH, lessonSteps, nextPath } from './curriculum.js?v=21';
-import { mountStaff } from './staff.js?v=26';
-import { mountPiano } from './piano.js?v=23';
-import { startPlayNote } from './activities/playNote.js?v=11';
-import { startPlaceNote } from './activities/placeNote.js?v=4';
-import { startEchoNote } from './activities/echoNote.js?v=2';
-import { play, unlock } from './audio.js';
+import { getLesson, LEARN_PATH, lessonSteps, nextPath } from './curriculum.js?v=23';
+import { mountStaff } from './staff.js?v=48';
+import { mountPiano } from './piano.js?v=35';
+import { startPlayNote } from './activities/playNote.js?v=17';
+import { startPlaceNote } from './activities/placeNote.js?v=11';
+import { startEchoNote } from './activities/echoNote.js?v=9';
+import { play, unlock } from './audio.js?v=7';
 import { getNote } from './notes.js';
 import { STAR_COUNT, STAR_EMPTY, STAR_FULL, isUngraded, lessonStars } from './stars.js';
-import { markLessonComplete, hasSeenIntro, markIntroSeen } from './progress.js';
+import { markLessonComplete, hasSeenIntro, markIntroSeen } from './progress.js?v=2';
 import { isCompleteContinueClick, isCompleteContinueKey } from './complete-continue.js?v=2';
 
 var live = null;
+
+// Keep in sync with the static copy in lesson.html.
+var BACK_LINK_HTML =
+  '<a class="lesson-back" href="/learn" aria-label="Back to Lessons">' +
+    '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M14.5 6 8.5 12l6 6"></path>' +
+    '</svg>' +
+    '<span class="nav-label">Back to Lessons</span>' +
+  '</a>';
 
 function lessonIdFromPath() {
   var params = new URLSearchParams(window.location.search);
@@ -89,9 +98,20 @@ function fillLessonNav(title) {
     '<h1 class="lesson-hud-title" data-hud-title></h1>' +
     '<ol class="lesson-steps" data-progress-steps></ol>';
   fillText('[data-hud-title]', title);
+
+  var brand = document.querySelector('#nav-mount .brand');
+  if (brand && !document.querySelector('#nav-mount .lesson-back')) {
+    brand.insertAdjacentHTML('afterend', BACK_LINK_HTML);
+  }
+}
+
+function removeBackLink() {
+  var back = document.querySelector('#nav-mount .lesson-back');
+  if (back) back.remove();
 }
 
 export function teardown() {
+  removeBackLink();
   if (!live) return;
   if (live.abort) live.abort.abort();
   if (live.activity && live.activity.stop) live.activity.stop();
@@ -184,14 +204,17 @@ export function boot() {
 
   var staffHost = document.querySelector('[data-staff-host]');
   var pianoHost = document.querySelector('[data-piano-host]');
-    playCard.classList.toggle('is-meet-c', lesson.id === 'meet-c');
-    pianoHost.classList.toggle('is-meet-c', lesson.id === 'meet-c');
+  // Every Meet lesson shows the right hand over the piano on its Find step.
+  var meetHand = isMeetLesson(lesson);
+  playCard.classList.toggle('is-meet-hand', meetHand);
+  pianoHost.classList.toggle('is-meet-hand', meetHand);
   var staff = mountStaff(staffHost, {
-    clef: staffClef(lesson.staff)
+      clef: staffClef(lesson.staff),
+      lineGuide: lesson.id === 'meet-e' ? 'e' : lesson.id === 'meet-g' ? 'g' : lesson.id === 'meet-d' ? 'd' : lesson.id === 'meet-f' ? 'f' : lesson.id === 'meet-c' ? 'c' : false
   });
   var piano = mountPiano(pianoHost, {
     range: lesson.piano,
-    enableHand: lesson.id === 'meet-c'
+    enableHand: meetHand
   });
   var nudgeRoot = document.querySelector('[data-staff-nudge]');
   var nudge = {
@@ -406,7 +429,7 @@ export function boot() {
     }
     if (live) live.activity = activity;
     if (piano.setHandVisible) {
-      piano.setHandVisible(lesson.id === 'meet-c' && step.id === 'find-c');
+      piano.setHandVisible(meetHand && step.id === 'find-' + String(lesson.letter || '').toLowerCase());
     }
     setHear(currentNote());
     setProgress(notesDone, totalNotes);
@@ -433,6 +456,51 @@ export function boot() {
     if (!introSeen) markIntroSeen(lesson.id);
   }
   runLessonSteps();
+  if (playCard) watchCardFit(playCard, abort.signal);
+}
+
+// The play card fills the available height (so the staff can shrink on
+// short screens). When the content is shorter than that, trim the card so
+// the space under the last row matches the space above the title.
+function fitCardHeight(card) {
+  var inner = card.querySelector('.lesson-card-inner');
+  if (!inner || card.hidden) return;
+  card.style.height = '';
+  var bottom = -Infinity;
+  Array.prototype.forEach.call(inner.children, function (el) {
+    if (!el.getClientRects().length) return;
+    var rect = el.getBoundingClientRect();
+    bottom = Math.max(bottom, rect.bottom + (parseFloat(getComputedStyle(el).marginBottom) || 0));
+  });
+  if (bottom === -Infinity) return;
+  var innerBottom = inner.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(inner).paddingBottom) || 0);
+  var spare = innerBottom - bottom;
+  if (spare > 1) card.style.height = (card.getBoundingClientRect().height - spare) + 'px';
+}
+
+function watchCardFit(card, signal) {
+  var queued = false;
+  function queue() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(function () {
+      queued = false;
+      if (!signal.aborted) fitCardHeight(card);
+    });
+  }
+  queue();
+  window.addEventListener('resize', queue, { signal: signal });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(queue);
+  var inner = card.querySelector('.lesson-card-inner');
+  if (inner && typeof ResizeObserver === 'function') {
+    // Watch the rows, not the card, so trimming the card doesn't re-trigger.
+    var observer = new ResizeObserver(queue);
+    Array.prototype.forEach.call(inner.children, function (el) { observer.observe(el); });
+    signal.addEventListener('abort', function () {
+      observer.disconnect();
+      card.style.height = '';
+    });
+  }
 }
 
 var PLACE_INTRO_LESSONS = ['place-c-e-g', 'place-c-d-e-f-g'];

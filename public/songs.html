@@ -10,9 +10,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Fredoka:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/app.css?v=79">
-  <link rel="stylesheet" href="assets/songs.css?v=3">
-  <script src="assets/nav.js?v=119" defer></script>
+  <link rel="stylesheet" href="assets/app.css?v=81">
+  <link rel="stylesheet" href="assets/lesson.css?v=85">
+  <link rel="stylesheet" href="assets/songs.css?v=7">
+  <script src="assets/nav.js?v=134" defer></script>
 </head>
 <body>
   <div class="app-bg" aria-hidden="true"></div>
@@ -115,7 +116,7 @@
         <div class="songs-layout">
           <ul class="songs-cats" aria-label="Song categories">
             <li>
-              <button type="button" class="songs-cat is-active">
+              <button type="button" class="songs-cat is-active" data-cat="all">
                 <span class="songs-cat-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.4"/><circle cx="17" cy="16" r="2.4"/></svg>
                 </span>
@@ -123,7 +124,7 @@
               </button>
             </li>
             <li>
-              <button type="button" class="songs-cat">
+              <button type="button" class="songs-cat" data-cat="favorites">
                 <span class="songs-cat-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>
                 </span>
@@ -131,7 +132,7 @@
               </button>
             </li>
             <li>
-              <button type="button" class="songs-cat">
+              <button type="button" class="songs-cat" data-cat="easy">
                 <span class="songs-cat-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2.8 14.7 9l6.8.6-5.2 4.4 1.6 6.6L12 17.4 6.1 20.6l1.6-6.6L2.5 9.6 9.3 9 12 2.8Z"/></svg>
                 </span>
@@ -139,7 +140,7 @@
               </button>
             </li>
             <li>
-              <button type="button" class="songs-cat">
+              <button type="button" class="songs-cat" data-cat="classics">
                 <span class="songs-cat-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a2 2 0 0 1 2 2v14l-4-2-4 2-4-2-4 2V6a2 2 0 0 1 2-2Z"/><path d="M9 8h6M9 12h6"/></svg>
                 </span>
@@ -147,7 +148,7 @@
               </button>
             </li>
             <li>
-              <button type="button" class="songs-cat">
+              <button type="button" class="songs-cat" data-cat="fun">
                 <span class="songs-cat-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 17V7l7-1.5V15"/><circle cx="6.5" cy="17" r="2"/><circle cx="13.5" cy="15" r="2"/><path d="M17 6.5v7"/><circle cx="17" cy="15.5" r="2"/></svg>
                 </span>
@@ -155,7 +156,7 @@
               </button>
             </li>
             <li>
-              <button type="button" class="songs-cat">
+              <button type="button" class="songs-cat" data-cat="holiday">
                 <span class="songs-cat-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v3M12 18v3M4.5 7.5l2.1 2.1M17.4 14.4l2.1 2.1M3 12h3M18 12h3M4.5 16.5l2.1-2.1M17.4 9.6l2.1-2.1"/><circle cx="12" cy="12" r="3.2"/></svg>
                 </span>
@@ -163,193 +164,26 @@
               </button>
             </li>
             <li>
-              <button type="button" class="songs-cat">
+              <button type="button" class="songs-cat" data-cat="practice">
                 <span class="songs-cat-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14c2-5 5-7 8-7s6 2 8 7"/><path d="M8 14v2a4 4 0 0 0 8 0v-2"/><path d="M9 7.5 12 4l3 3.5"/></svg>
                 </span>
                 Practice Songs
               </button>
             </li>
+            <li class="songs-cat-mine">
+              <button type="button" class="songs-cat" data-cat="mine">
+                <span class="songs-cat-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>
+                </span>
+                My Songs
+              </button>
+            </li>
           </ul>
 
-          <section class="songs-list" aria-label="Songs">
-            <article class="song-card">
-              <div class="song-art is-star" aria-hidden="true">⭐</div>
-              <div class="song-meta">
-                <h2>Twinkle Twinkle Little Star</h2>
-                <span class="song-level is-beginner">Beginner</span>
-              </div>
-              <svg class="song-staff" viewBox="0 0 220 56" aria-hidden="true" focusable="false">
-                <g stroke="#b8c9d8" stroke-width="1.2" fill="none">
-                  <path d="M10 12h200M10 20h200M10 28h200M10 36h200M10 44h200"/>
-                </g>
-                <text x="16" y="38" font-size="28" fill="#234868" font-family="serif">𝄞</text>
-                <g fill="#234868">
-                  <ellipse cx="58" cy="36" rx="5" ry="3.6" transform="rotate(-18 58 36)"/>
-                  <rect x="62" y="14" width="1.8" height="22"/>
-                  <ellipse cx="86" cy="28" rx="5" ry="3.6" transform="rotate(-18 86 28)"/>
-                  <rect x="90" y="6" width="1.8" height="22"/>
-                  <ellipse cx="114" cy="20" rx="5" ry="3.6" transform="rotate(-18 114 20)"/>
-                  <rect x="118" y="0" width="1.8" height="20"/>
-                  <ellipse cx="142" cy="28" rx="5" ry="3.6" transform="rotate(-18 142 28)"/>
-                  <rect x="146" y="6" width="1.8" height="22"/>
-                  <ellipse cx="170" cy="36" rx="5" ry="3.6" transform="rotate(-18 170 36)"/>
-                  <rect x="174" y="14" width="1.8" height="22"/>
-                </g>
-              </svg>
-              <div class="song-actions">
-                <button type="button" class="song-play" aria-label="Play Twinkle Twinkle Little Star">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5L8 5.5Z"/></svg>
-                </button>
-                <button type="button" class="song-fav" aria-label="Favorite Twinkle Twinkle Little Star">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>
-                </button>
-              </div>
-            </article>
-
-            <article class="song-card">
-              <div class="song-art is-buns" aria-hidden="true">🐶</div>
-              <div class="song-meta">
-                <h2>Hot Cross Buns</h2>
-                <span class="song-level is-beginner">Beginner</span>
-              </div>
-              <svg class="song-staff" viewBox="0 0 220 56" aria-hidden="true" focusable="false">
-                <g stroke="#b8c9d8" stroke-width="1.2" fill="none">
-                  <path d="M10 12h200M10 20h200M10 28h200M10 36h200M10 44h200"/>
-                </g>
-                <text x="16" y="38" font-size="28" fill="#234868" font-family="serif">𝄞</text>
-                <g fill="#234868">
-                  <ellipse cx="62" cy="20" rx="5" ry="3.6" transform="rotate(-18 62 20)"/>
-                  <rect x="66" y="0" width="1.8" height="20"/>
-                  <ellipse cx="90" cy="28" rx="5" ry="3.6" transform="rotate(-18 90 28)"/>
-                  <rect x="94" y="6" width="1.8" height="22"/>
-                  <ellipse cx="118" cy="36" rx="5" ry="3.6" transform="rotate(-18 118 36)"/>
-                  <rect x="122" y="14" width="1.8" height="22"/>
-                  <ellipse cx="146" cy="28" rx="5" ry="3.6" transform="rotate(-18 146 28)"/>
-                  <rect x="150" y="6" width="1.8" height="22"/>
-                  <ellipse cx="174" cy="20" rx="5" ry="3.6" transform="rotate(-18 174 20)"/>
-                  <rect x="178" y="0" width="1.8" height="20"/>
-                </g>
-              </svg>
-              <div class="song-actions">
-                <button type="button" class="song-play" aria-label="Play Hot Cross Buns">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5L8 5.5Z"/></svg>
-                </button>
-                <button type="button" class="song-fav" aria-label="Favorite Hot Cross Buns">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>
-                </button>
-              </div>
-            </article>
-
-            <article class="song-card">
-              <div class="song-art is-ode" aria-hidden="true">🎵</div>
-              <div class="song-meta">
-                <h2>Ode to Joy</h2>
-                <span class="song-level is-intermediate">Intermediate</span>
-              </div>
-              <svg class="song-staff" viewBox="0 0 220 56" aria-hidden="true" focusable="false">
-                <g stroke="#b8c9d8" stroke-width="1.2" fill="none">
-                  <path d="M10 12h200M10 20h200M10 28h200M10 36h200M10 44h200"/>
-                </g>
-                <text x="16" y="38" font-size="28" fill="#234868" font-family="serif">𝄞</text>
-                <g fill="#234868">
-                  <ellipse cx="58" cy="36" rx="5" ry="3.6" transform="rotate(-18 58 36)"/>
-                  <rect x="62" y="14" width="1.8" height="22"/>
-                  <ellipse cx="82" cy="36" rx="5" ry="3.6" transform="rotate(-18 82 36)"/>
-                  <rect x="86" y="14" width="1.8" height="22"/>
-                  <ellipse cx="106" cy="28" rx="5" ry="3.6" transform="rotate(-18 106 28)"/>
-                  <rect x="110" y="6" width="1.8" height="22"/>
-                  <ellipse cx="130" cy="20" rx="5" ry="3.6" transform="rotate(-18 130 20)"/>
-                  <rect x="134" y="0" width="1.8" height="20"/>
-                  <ellipse cx="154" cy="28" rx="5" ry="3.6" transform="rotate(-18 154 28)"/>
-                  <rect x="158" y="6" width="1.8" height="22"/>
-                  <ellipse cx="178" cy="36" rx="5" ry="3.6" transform="rotate(-18 178 36)"/>
-                  <rect x="182" y="14" width="1.8" height="22"/>
-                </g>
-              </svg>
-              <div class="song-actions">
-                <button type="button" class="song-play" aria-label="Play Ode to Joy">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5L8 5.5Z"/></svg>
-                </button>
-                <button type="button" class="song-fav" aria-label="Favorite Ode to Joy">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>
-                </button>
-              </div>
-            </article>
-
-            <article class="song-card">
-              <div class="song-art is-lamb" aria-hidden="true">🐑</div>
-              <div class="song-meta">
-                <h2>Mary Had a Little Lamb</h2>
-                <span class="song-level is-beginner">Beginner</span>
-              </div>
-              <svg class="song-staff" viewBox="0 0 220 56" aria-hidden="true" focusable="false">
-                <g stroke="#b8c9d8" stroke-width="1.2" fill="none">
-                  <path d="M10 12h200M10 20h200M10 28h200M10 36h200M10 44h200"/>
-                </g>
-                <text x="16" y="38" font-size="28" fill="#234868" font-family="serif">𝄞</text>
-                <g fill="#234868">
-                  <ellipse cx="60" cy="28" rx="5" ry="3.6" transform="rotate(-18 60 28)"/>
-                  <rect x="64" y="6" width="1.8" height="22"/>
-                  <ellipse cx="84" cy="36" rx="5" ry="3.6" transform="rotate(-18 84 36)"/>
-                  <rect x="88" y="14" width="1.8" height="22"/>
-                  <ellipse cx="108" cy="44" rx="5" ry="3.6" transform="rotate(-18 108 44)"/>
-                  <rect x="112" y="22" width="1.8" height="22"/>
-                  <ellipse cx="132" cy="36" rx="5" ry="3.6" transform="rotate(-18 132 36)"/>
-                  <rect x="136" y="14" width="1.8" height="22"/>
-                  <ellipse cx="156" cy="28" rx="5" ry="3.6" transform="rotate(-18 156 28)"/>
-                  <rect x="160" y="6" width="1.8" height="22"/>
-                </g>
-              </svg>
-              <div class="song-actions">
-                <button type="button" class="song-play" aria-label="Play Mary Had a Little Lamb">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5L8 5.5Z"/></svg>
-                </button>
-                <button type="button" class="song-fav" aria-label="Favorite Mary Had a Little Lamb">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>
-                </button>
-              </div>
-            </article>
-
-            <article class="song-card">
-              <div class="song-art is-jingle" aria-hidden="true">🔔</div>
-              <div class="song-meta">
-                <h2>Jingle Bells</h2>
-                <span class="song-level is-intermediate">Intermediate</span>
-              </div>
-              <svg class="song-staff" viewBox="0 0 220 56" aria-hidden="true" focusable="false">
-                <g stroke="#b8c9d8" stroke-width="1.2" fill="none">
-                  <path d="M10 12h200M10 20h200M10 28h200M10 36h200M10 44h200"/>
-                </g>
-                <text x="16" y="38" font-size="28" fill="#234868" font-family="serif">𝄞</text>
-                <g fill="#234868">
-                  <ellipse cx="58" cy="28" rx="5" ry="3.6" transform="rotate(-18 58 28)"/>
-                  <rect x="62" y="6" width="1.8" height="22"/>
-                  <ellipse cx="80" cy="20" rx="5" ry="3.6" transform="rotate(-18 80 20)"/>
-                  <rect x="84" y="0" width="1.8" height="20"/>
-                  <ellipse cx="102" cy="28" rx="5" ry="3.6" transform="rotate(-18 102 28)"/>
-                  <rect x="106" y="6" width="1.8" height="22"/>
-                  <ellipse cx="124" cy="36" rx="5" ry="3.6" transform="rotate(-18 124 36)"/>
-                  <rect x="128" y="14" width="1.8" height="22"/>
-                  <ellipse cx="146" cy="28" rx="5" ry="3.6" transform="rotate(-18 146 28)"/>
-                  <rect x="150" y="6" width="1.8" height="22"/>
-                  <ellipse cx="168" cy="20" rx="5" ry="3.6" transform="rotate(-18 168 20)"/>
-                  <rect x="172" y="0" width="1.8" height="20"/>
-                  <ellipse cx="190" cy="28" rx="5" ry="3.6" transform="rotate(-18 190 28)"/>
-                  <rect x="194" y="6" width="1.8" height="22"/>
-                </g>
-              </svg>
-              <div class="song-actions">
-                <button type="button" class="song-play" aria-label="Play Jingle Bells">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5L8 5.5Z"/></svg>
-                </button>
-                <button type="button" class="song-fav" aria-label="Favorite Jingle Bells">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>
-                </button>
-              </div>
-            </article>
-          </section>
+          <section class="songs-list" aria-label="Songs" data-songs-list></section>
         </div>
+        <div class="song-stage" data-song-stage hidden></div>
       </main>
     </div>
   </div>

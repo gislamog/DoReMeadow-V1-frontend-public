@@ -1,5 +1,5 @@
-import { play, unlock } from './audio.js?v=7';
-import { emit } from './input.js?v=7';
+import { play, unlock } from './audio.js?v=10';
+import { emit } from './input.js?v=8';
 import { getNote, noteId } from './notes.js';
 import { HAND, HAND_FILL_OPACITY, HAND_LETTERS, fingerSrcForLetter, fingerLayersForLetter, fingerClipForLetter, layoutHand } from './piano-hand.js?v=18';
 

@@ -106,9 +106,7 @@ html:has(.game-stage[data-game="balloon-pop"]) .nav-sky::before {
 /* Staff sits back a little: thicker strokes, slightly see-through (as one layer, so overlaps don't darken). */
 .seal-staff { opacity: 0.72; }
 .seal-staff-line { stroke: #1e4666; stroke-width: 4; }
-.seal-clef { fill: #1e4666; stroke: #1e4666; stroke-width: 1.8px; stroke-linejoin: round; font-family: 'Noto Sans Symbols 2', 'Segoe UI Symbol', 'Times New Roman', serif; }
-.seal-clef-bass path { fill: none; stroke: #1e4666; stroke-width: 11; stroke-linecap: round; }
-.seal-clef-blob { fill: #1e4666; }
+.seal-clef { fill: #1e4666; }
 .seal-ledger { stroke: #1e4666; stroke-width: 5; stroke-linecap: round; opacity: 0.72; }
 .seal-player image { pointer-events: none; }
 .seal-fish-img { pointer-events: none; }
@@ -207,9 +205,7 @@ html:has(.game-stage[data-game="step-skip-jump"]) .nav-sky::before {
 .ssj-svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .ssj-line { stroke: #1b2733; stroke-width: 3.2; }
 .ssj-ledger { stroke: #1b2733; stroke-width: 4; stroke-linecap: round; }
-.ssj-clef-treble { fill: #111a24; stroke: #111a24; stroke-width: 1.2px; font-family: 'Noto Sans Symbols 2', 'Segoe UI Symbol', 'Times New Roman', serif; }
-.ssj-clef-bass path { fill: none; stroke: #111a24; stroke-width: 10; stroke-linecap: round; }
-.ssj-clef-blob { fill: #111a24; }
+.ssj-clef-glyph { fill: #111a24; }
 
 /* Notes: filled heads; a blue halo pulses when a note sounds. */
 .ssj-head-fill { fill: #111a24; }
@@ -397,9 +393,10 @@ html:has(.game-stage[data-game="step-skip-jump"]) .nav-sky::before {
   35% { transform: scale(1.2); }
   100% { transform: scale(1); box-shadow: 0 0 0 18px rgb(47 134 255 / 0); }
 }
-/* No Pause button or popup here: the "?" button pauses (step-skip-jump.js). */
+/* No Pause button or popup here: the "?" button pauses (step-skip-jump.js).
+   The Back button's "Exit game?" confirm (.game-confirm) still shows. */
 .game-stage[data-game="step-skip-jump"] .game-pause,
-.game-stage[data-game="step-skip-jump"] .game-overlay { display: none; }
+.game-stage[data-game="step-skip-jump"] .game-overlay:not(.game-confirm) { display: none; }
 
 /* Help panel: above the popups and the nav (overlay is z 90), below Settings. */
 .ssj-help {
@@ -511,13 +508,15 @@ html:has(.game-stage[data-game="step-skip-jump"]) .nav-sky::before {
 
 /* Balloon Pop: a big piano on top, balloons rise from below to the target rings.
    The game nav has no step dots, so the page starts just under the logo row,
-   and the score floats in the bottom corner instead of sitting above the piano. */
+   and the score floats at the bottom, centred (Pause on its right), instead of
+   sitting above the piano. */
 /* Nav bottom = 18px mount padding + 4px bar padding + 84px logo box = 106px. */
 .app-screen.game-page:has(.game-stage[data-game="balloon-pop"]) {
   padding-top: calc(112px + env(safe-area-inset-top));
 }
 .game-stage[data-game="balloon-pop"] .game-hud {
   position: absolute;
+  left: 0;
   right: 0;
   bottom: 0;
   z-index: 4;
@@ -1157,16 +1156,22 @@ html:has(.game-stage[data-game="star-catcher"]) .brand-logo { filter: drop-shado
   60% { scale: 0.92 1.08; }
   100% { scale: 1; }
 }
+/* Stars at rest can be picked up and moved (star-catcher.js). */
+.game-stage[data-game="star-catcher"] .game-field { touch-action: none; }
+.game-field.is-over-star { cursor: grab; }
+.game-field.is-dragging, .game-field.is-dragging * { cursor: grabbing; }
+.sc-star.is-held { scale: 1.15; }
 /* The shooting star's dotted yellow trail. */
 .sc-trails { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .sc-trail {
   fill: none;
   stroke: #ffe58a;
-  stroke-width: 6;
+  stroke-width: 5;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-dasharray: 0 14;
-  filter: drop-shadow(0 0 4px rgb(255 214 90 / 0.9));
+  stroke-dasharray: 0 16;
+  opacity: 0.6;
+  filter: drop-shadow(0 0 2px rgb(255 214 90 / 0.5));
   transition: opacity 0.6s ease;
 }
 .sc-trail.is-fading { opacity: 0; }
@@ -1180,7 +1185,7 @@ html:has(.game-stage[data-game="star-catcher"]) .brand-logo { filter: drop-shado
   animation: sc-spark 0.6s ease-out forwards;
 }
 @keyframes sc-spark {
-  from { opacity: 1; transform: translate(0, 0) scale(1); }
+  from { opacity: 0.65; transform: translate(0, 0) scale(1); }
   to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.3); }
 }
 .sc-pop {
@@ -1195,6 +1200,83 @@ html:has(.game-stage[data-game="star-catcher"]) .brand-logo { filter: drop-shado
 }
 .sc-pop.is-retry { color: #bfe3ff; }
 .sc-pop.is-jar { color: #fff3a8; font-size: clamp(20px, 3vh, 30px); }
+
+/* Star kinds (star-catcher.js STAR_KINDS): star.png is gold; the others are tinted. */
+.sc-star { --tint: ; --glow: rgb(255 214 90 / 0.55); filter: var(--tint) drop-shadow(0 0 5px var(--glow)); }
+.sc-star.is-flying { filter: var(--tint) drop-shadow(0 0 6px var(--glow)); }
+.sc-star.is-held { filter: var(--tint) drop-shadow(0 0 12px var(--glow)); }
+.sc-star.is-blue { --tint: hue-rotate(165deg) saturate(1.6); --glow: rgb(110 190 255 / 0.7); }
+.sc-star.is-pink { --tint: hue-rotate(290deg) saturate(1.5); --glow: rgb(255 140 200 / 0.7); }
+.sc-star.is-green { --tint: hue-rotate(75deg) saturate(1.5); --glow: rgb(120 230 140 / 0.7); }
+.sc-star.is-purple { --tint: hue-rotate(225deg) saturate(1.6); --glow: rgb(185 140 255 / 0.75); }
+/* Rare: glittery gold shimmers; rainbow cycles through every colour. */
+.sc-star.is-glitter { --tint: saturate(1.5) brightness(1.15); --glow: rgb(255 226 120 / 0.95); animation: sc-glitter 1.1s ease-in-out infinite; }
+.sc-star.is-rainbow { --glow: rgb(255 255 255 / 0.9); animation: sc-rainbow 2.4s linear infinite; }
+@keyframes sc-glitter {
+  0%, 100% { filter: saturate(1.5) brightness(1.1) drop-shadow(0 0 6px rgb(255 226 120 / 0.9)); }
+  50% { filter: saturate(1.7) brightness(1.45) drop-shadow(0 0 14px rgb(255 245 190 / 1)); }
+}
+@keyframes sc-rainbow {
+  from { filter: saturate(1.8) hue-rotate(0deg) drop-shadow(0 0 10px rgb(255 255 255 / 0.9)); }
+  to { filter: saturate(1.8) hue-rotate(360deg) drop-shadow(0 0 10px rgb(255 255 255 / 0.9)); }
+}
+.sc-spark.is-glitter { background: #ffe58a; }
+.sc-spark.is-rainbow { background: hsl(calc(var(--dx) * 12) 90% 70%); }
+.sc-spark.is-blue { background: #c8e6ff; }
+.sc-spark.is-pink { background: #ffd1ea; }
+.sc-spark.is-green { background: #d1f7d6; }
+.sc-spark.is-purple { background: #e4d4ff; }
+.sc-pop.is-blue { color: #bfe3ff; }
+.sc-pop.is-pink { color: #ffc8e6; }
+.sc-pop.is-green { color: #c6f5cd; }
+.sc-pop.is-purple { color: #ddccff; }
+.sc-pop.is-rare { font-size: clamp(20px, 3vh, 30px); white-space: nowrap; animation-duration: 1.8s; }
+.sc-pop.is-rare.is-glitter { color: #ffe27a; }
+/* Rainbow fill shows through the letters, so the outline can't be a text
+   stroke (half of it lands inside the letters and hides the colours): it's
+   drawn as shadows outside them instead. */
+.sc-pop.is-rare.is-rainbow {
+  background: linear-gradient(90deg, #ff6b6b, #ffd93d, #6bff95, #6bc5ff, #c56bff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 0;
+  filter: drop-shadow(2px 0 0 #2b2f86) drop-shadow(-2px 0 0 #2b2f86) drop-shadow(0 2px 0 #2b2f86) drop-shadow(0 -2px 0 #2b2f86);
+}
+
+.game-coins[hidden] { display: none; }
+@media (max-width: 700px) {
+  /* Up to three stats (stars, coins, score): centre the pill in the room left of Pause. */
+  .game-stage[data-game="star-catcher"] .game-hud { padding-right: 44px; }
+  .game-stage[data-game="star-catcher"] .game-stats { padding: 0 12px; }
+  .game-stage[data-game="star-catcher"] .game-stats > :not([hidden]) { padding: 0 8px; gap: 4px; }
+  .game-stage[data-game="star-catcher"] .game-stats > :not([hidden]):first-child { padding-left: 0; }
+  .game-stage[data-game="star-catcher"] .game-stats > :not([hidden]):last-child { padding-right: 0; }
+  .game-stage[data-game="star-catcher"] .game-coins img { width: 18px; height: 18px; }
+}
+
+/* Help: a small lightbulb pill in the staff panel's corner. */
+.sc-card .sc-staff { position: relative; }
+.sc-help {
+  position: absolute; top: 8px; right: 8px; z-index: 2;
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 5px 11px 5px 8px; border: 0; border-radius: 999px;
+  background: #fff3c9; color: #8a5a00;
+  font: 800 13px 'Fredoka', 'Nunito', sans-serif;
+  box-shadow: 0 2px 0 #e8cf7e; cursor: pointer;
+}
+.sc-help:disabled { opacity: 0.45; cursor: default; }
+.sc-help.is-on { background: #ffd35c; color: #5c3d00; box-shadow: 0 2px 0 #d9a92d; }
+/* Ghost notes and their letters (staff.js showHelp). */
+.staff-help-note { fill: rgb(70 90 110 / 0.28); }
+.staff-help-ledger { stroke: rgb(70 90 110 / 0.45); stroke-linecap: round; }
+.staff-help-number { fill: #35577a; font-family: 'Nunito', sans-serif; font-weight: 800; }
+.staff-help-letter-bg { fill: #fff3c9; stroke: #e8cf7e; stroke-width: 1.2; }
+.staff-help-letter { fill: #7a5200; font-family: 'Fredoka', 'Nunito', sans-serif; font-weight: 800; }
+@media (max-width: 700px) {
+  .sc-help { top: 5px; right: 5px; padding: 3px 8px 3px 6px; font-size: 11px; }
+  .sc-help svg { width: 14px; height: 14px; }
+}
 @keyframes sc-pop {
   0% { opacity: 0; transform: translateY(8px) scale(0.6); }
   20% { opacity: 1; transform: translateY(0) scale(1.1); }
@@ -1202,12 +1284,232 @@ html:has(.game-stage[data-game="star-catcher"]) .brand-logo { filter: drop-shado
   100% { opacity: 0; transform: translateY(-36px) scale(1); }
 }
 
-/* Pause: top-left of the playfield (Balloon Pop moves it; see below).
-   Hidden while a popup is up. */
-.game-pause {
+/* Lily Hopper (lily-hopper.js): a pond seen from above. Pads float down the
+   pond toward the piano, each over its key; the frog hops from pad to pad. */
+html:has(.game-stage[data-game="lily-hopper"]) .app-bg {
+  background: #3fb7d6 url('games/lily-hopper/bg.jpg?v=1') center / cover no-repeat;
+}
+@media (max-width: 700px), (orientation: portrait) and (max-width: 1024px) {
+  html:has(.game-stage[data-game="lily-hopper"]) .app-bg { background-image: url('games/lily-hopper/bg-mobile.jpg?v=1'); }
+}
+html:has(.game-stage[data-game="lily-hopper"]) .nav-sky,
+html:has(.game-stage[data-game="lily-hopper"]) .nav-sky::before { background: transparent; }
+html:has(.game-stage[data-game="lily-hopper"]) .main-nav .lesson-hud-title { color: #fff; text-shadow: 0 2px 10px rgb(0 60 90 / 0.55); }
+.app-screen.game-page:has(.game-stage[data-game="lily-hopper"]) { padding-top: calc(112px + env(safe-area-inset-top)); }
+/* Phones hide the keys that aren't in play (lily-hopper.js trimPiano); blacks narrow to match. */
+.game-stage[data-game="lily-hopper"] .piano-key[hidden],
+.game-stage[data-game="lily-hopper"] .piano-black[hidden] { display: none; }
+.game-stage[data-game="lily-hopper"] .piano-black { width: var(--black-w, 9%); }
+/* Pads fade in at the top instead of popping in at the edge. */
+.lh-pond {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 56px);
+  mask-image: linear-gradient(180deg, transparent 0, #000 56px);
+}
+.lh-pads, .lh-fx { position: absolute; inset: 0; }
+.lh-fx { z-index: 3; pointer-events: none; }
+
+/* A floater: its middle on its spot (translate set in JS), drawn --w pad sizes
+   wide at its art's --ar (height / width), with a slow ripple around it. */
+.lh-pad {
   position: absolute;
   top: 0;
   left: 0;
+  width: calc(var(--lh-pad) * var(--w, 1));
+  height: calc(var(--lh-pad) * var(--w, 1) * var(--ar, 1));
+  margin: calc(var(--lh-pad) * var(--w, 1) * var(--ar, 1) / -2) 0 0 calc(var(--lh-pad) * var(--w, 1) / -2);
+  will-change: transform;
+}
+/* Logs and planks float lengthwise: the box is the art's height across and
+   its width long, and the art is turned a quarter about its middle (JS). */
+.lh-pad.is-turned {
+  width: calc(var(--lh-pad) * var(--w) * var(--ar));
+  height: calc(var(--lh-pad) * var(--w));
+  margin: calc(var(--lh-pad) * var(--w) / -2) 0 0 calc(var(--lh-pad) * var(--w) * var(--ar) / -2);
+}
+.lh-pad.is-turned .lh-pad-art {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--lh-pad) * var(--w));
+  height: calc(var(--lh-pad) * var(--w) * var(--ar));
+  margin: calc(var(--lh-pad) * var(--w) * var(--ar) / -2) 0 0 calc(var(--lh-pad) * var(--w) / -2);
+}
+/* From the next floater straight down to its key: a soft glow, brightest at
+   the key end. Behind the floaters. */
+.lh-lane {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--lh-col, 60px);
+  margin-left: calc(var(--lh-col, 60px) / -2);
+  border-radius: 999px 999px 0 0;
+  background: linear-gradient(180deg, rgb(255 246 170 / 0.08) 0%, rgb(255 238 130 / 0.3) 70%, rgb(255 232 110 / 0.5) 100%);
+  box-shadow: 0 0 18px rgb(255 236 120 / 0.25);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+  will-change: transform, height;
+}
+.lh-lane.is-on { opacity: 1; }
+.lh-pad::before {
+  content: "";
+  position: absolute;
+  inset: -8% -6%;
+  border: 2px solid rgb(255 255 255 / 0.35);
+  border-radius: 50%;
+  animation: lh-ring 2.6s ease-out infinite;
+  animation-delay: calc(var(--bob, 0s) * -1);
+}
+.lh-pad.is-log::before,
+.lh-pad.is-raft::before,
+.lh-pad.is-plank::before { border-radius: 999px; }
+.lh-pad-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 5px 4px rgb(0 60 90 / 0.3));
+  user-select: none;
+  animation: lh-bob 3s ease-in-out infinite;
+  animation-delay: calc(var(--bob, 0s) * -1);
+}
+/* Golden lily pad (rare): it shimmers, and little stars twinkle over it. */
+.lh-pad.is-golden .lh-pad-art { animation: lh-bob 3s ease-in-out infinite, lh-shimmer 1.2s ease-in-out infinite; }
+@keyframes lh-shimmer {
+  0%, 100% { filter: brightness(1) drop-shadow(0 0 4px rgb(255 214 64 / 0.7)); }
+  50% { filter: brightness(1.25) saturate(1.2) drop-shadow(0 0 14px rgb(255 230 120 / 1)); }
+}
+.lh-glint {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: #fffbe0;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  filter: drop-shadow(0 0 3px #ffe066);
+  animation: lh-glint 1.4s ease-in-out infinite;
+  pointer-events: none;
+}
+.lh-glint:nth-of-type(1) { left: 14%; top: 10%; }
+.lh-glint:nth-of-type(2) { right: 12%; top: 34%; width: 10px; height: 10px; animation-delay: 0.5s; }
+.lh-glint:nth-of-type(3) { left: 40%; bottom: 6%; width: 11px; height: 11px; animation-delay: 0.95s; }
+@keyframes lh-glint {
+  0%, 100% { scale: 0.2; opacity: 0; rotate: 0deg; }
+  50% { scale: 1; opacity: 1; rotate: 45deg; }
+}
+.lh-pad-letter {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: calc(var(--lh-pad) * 0.44);
+  height: calc(var(--lh-pad) * 0.44);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.94);
+  color: #1d5a2e;
+  font: 800 calc(var(--lh-pad) * 0.27) / 1 'Fredoka', 'Nunito', sans-serif;
+  box-shadow: 0 2px 6px rgb(0 60 30 / 0.3);
+}
+/* The pad to hop to next glows. */
+.lh-pad.is-next .lh-pad-art { filter: drop-shadow(0 0 5px #fff6a0) drop-shadow(0 0 14px rgb(255 236 110 / 0.85)); }
+.lh-pad.is-next .lh-pad-letter { box-shadow: 0 0 0 3px #ffd94a, 0 2px 6px rgb(0 60 30 / 0.3); }
+/* The frog's pad, nearly gone at the bottom: it wobbles as a warning. */
+.lh-pad.is-sinking .lh-pad-art { animation: lh-wobble 0.35s ease-in-out infinite; }
+.lh-pad.is-landed .lh-pad-art { animation: lh-dip 0.35s ease-out; }
+@keyframes lh-bob { 50% { scale: 1.035; } }
+@keyframes lh-dip { 30% { scale: 0.9; } }
+@keyframes lh-wobble { 25% { translate: -3px 1px; } 75% { translate: 3px -1px; } }
+@keyframes lh-ring {
+  from { transform: scale(0.9); opacity: 0.9; }
+  to { transform: scale(1.25); opacity: 0; }
+}
+
+/* The frog (5 stacked frames, one shown). Its anchor is the middle of the
+   sitting body, so it rotates and grows (mid-hop) about that point. */
+.lh-frog {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  transform-origin: 50% 56%;
+  will-change: transform;
+  pointer-events: none;
+}
+.lh-frog img { display: block; width: 100%; height: auto; filter: drop-shadow(0 3px 3px rgb(0 50 30 / 0.35)); user-select: none; }
+.lh-frog img[hidden] { display: none; }
+.lh-frog.is-blinking { animation: lh-blink 0.3s steps(2) infinite; }
+.lh-frog.is-sinking { animation: lh-sink 0.9s ease-in forwards; }
+@keyframes lh-blink { 50% { opacity: 0.35; } }
+@keyframes lh-sink {
+  40% { opacity: 0.8; }
+  to { scale: 0.55; opacity: 0; filter: blur(1.5px) saturate(0.6); }
+}
+.lh-frog-shadow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  border-radius: 50%;
+  background: rgb(0 40 60);
+  opacity: 0;
+  filter: blur(4px);
+  pointer-events: none;
+}
+
+/* Effects: points, rings on the water, splash drops. */
+.lh-pop {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: #fff;
+  font: 800 22px / 1 'Fredoka', 'Nunito', sans-serif;
+  white-space: nowrap;
+  text-shadow: 0 2px 0 rgb(0 70 60 / 0.55), 0 0 10px rgb(0 60 90 / 0.4);
+  animation: lh-pop 1s ease-out forwards;
+}
+.lh-pop.is-bonus { color: #ffd6ea; font-size: 20px; }
+.lh-pop.is-miss { font-size: 28px; }
+@keyframes lh-pop {
+  0% { opacity: 0; scale: 0.6; }
+  15% { opacity: 1; scale: 1.1; }
+  30% { scale: 1; }
+  100% { opacity: 0; translate: 0 -28px; }
+}
+.lh-ripple {
+  position: absolute;
+  width: var(--s);
+  height: var(--s);
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  border: 3px solid rgb(255 255 255 / 0.85);
+  border-radius: 50%;
+  animation: lh-ripple 0.9s ease-out forwards;
+}
+@keyframes lh-ripple {
+  from { transform: scale(0.3); opacity: 1; }
+  to { transform: scale(1); opacity: 0; }
+}
+.lh-drops { position: absolute; width: 0; height: 0; }
+.lh-drops span {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px;
+  border-radius: 50%;
+  background: rgb(225 248 255 / 0.95);
+  animation: lh-drop 0.7s ease-out forwards;
+}
+@keyframes lh-drop {
+  to { transform: translate(var(--dx), var(--dy)) scale(0.4); opacity: 0; }
+}
+
+/* Pause: top-right of the playfield, as on phones (Balloon Pop moves it to the
+   bottom; see below). Hidden while a popup is up. */
+.game-pause {
+  position: absolute;
+  top: 0;
+  right: 0;
   z-index: 6;
   display: inline-flex;
   align-items: center;
@@ -1362,11 +1664,92 @@ html:has(.game-stage[data-game="star-catcher"]) .brand-logo { filter: drop-shado
 @media (max-width: 480px) {
   .app-screen.game-page:has(.game-stage[data-game="step-skip-jump"]),
   .app-screen.game-page:has(.game-stage[data-game="balloon-pop"]),
-  .app-screen.game-page:has(.game-stage[data-game="star-catcher"]) { padding-top: calc(72px + env(safe-area-inset-top)); }
+  .app-screen.game-page:has(.game-stage[data-game="star-catcher"]) { padding-top: calc(78px + env(safe-area-inset-top)); }  /* nav is ~66px with 46px buttons */
   /* Game title and back button in the nav. */
   #nav-mount:has(.lesson-back) .main-nav .lesson-hud-title { font-size: 17px; }
   #nav-mount .lesson-back { min-width: 32px; min-height: 32px; top: 7px; }
   #nav-mount .lesson-back svg { width: 18px; height: 18px; }
+}
+
+/* Phones, in a game: Back and Settings are matching 46px circles with 22px icons,
+   the same 12px in from each screen edge (#nav-mount's side padding). */
+@media (max-width: 700px) {
+  #nav-mount[data-active="games"] .topbar:has(.main-nav.is-lesson) .lesson-back,
+  #nav-mount[data-active="games"] .topbar:has(.main-nav.is-lesson) .settings {
+    box-sizing: border-box;
+    width: 46px;
+    min-width: 46px;
+    height: 46px;
+    min-height: 46px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 50%;
+    box-shadow: 0 4px 14px rgb(16 84 115 / 0.14);
+  }
+  #nav-mount[data-active="games"] .topbar:has(.main-nav.is-lesson) .lesson-back svg { width: 22px; height: 22px; }
+  #nav-mount[data-active="games"] .topbar:has(.main-nav.is-lesson) .settings-icon,
+  #nav-mount[data-active="games"] .topbar:has(.main-nav.is-lesson) .settings-icon img { width: 22px; height: 22px; }
+  #nav-mount[data-active="games"] .topbar:has(.main-nav.is-lesson) .account-nav { min-height: 50px; }
+}
+
+/* Pause panel (game.js tags it data-mode="paused"): Resume on top, then Restart
+   and Exit. The opening panel keeps Back to Games + Start. */
+.game-overlay-restart,
+.game-overlay .when-paused { display: none; }
+.game-overlay[data-mode="paused"] .game-overlay-restart { display: inline-flex; }
+.game-overlay[data-mode="paused"] .when-paused { display: inline; }
+.game-overlay[data-mode="paused"] .when-start { display: none; }
+.game-overlay-restart { font: inherit; font-family: 'Fredoka', 'Nunito', sans-serif; font-weight: 800; }
+.game-overlay[data-mode="paused"] .game-overlay-actions,
+.game-confirm .game-overlay-actions { flex-wrap: wrap; }
+.game-overlay[data-mode="paused"] .game-overlay-primary { order: -1; flex: 1 0 100%; }
+.game-overlay[data-mode="paused"] .game-overlay-secondary { flex: 1 1 0; min-width: 0; }
+.game-overlay[data-mode="paused"] .game-overlay-actions { max-width: 360px; margin-inline: auto; }
+/* "Exit game?" (Back during a round): a small card, Keep Playing first. */
+.game-confirm .game-overlay-card { width: min(380px, 100%); }
+.game-confirm .game-overlay-primary { order: -1; flex: 1 0 100%; min-height: 56px; font-size: 22px; }
+.game-confirm .game-overlay-secondary { flex: 1 0 100%; }
+.game-confirm .game-overlay-actions { max-width: 300px; margin-inline: auto; }
+
+/* Every game, phones: one score row ("❤❤❤ | Score 20", "⭐ 2/2 | Score 20", ...) centred,
+   each stat split by a thin divider, and the pause control on its right: smaller than
+   the nav buttons, same height as the pill. A little air between the row and the game.
+   Step, Skip, or Jump's "?" is its pause; Balloon Pop keeps the row at the bottom. */
+@media (max-width: 700px) {
+  .app-screen.game-page:has(.game-stage[data-game]) { padding-top: calc(80px + env(safe-area-inset-top)); }
+  .game-stage .game-hud { padding: 0 0 16px; }
+  .game-stage .game-stats { min-height: 36px; box-sizing: border-box; gap: 0; padding: 0 14px; }
+  .game-stage .game-stats > :not([hidden]) { display: inline-flex; align-items: center; padding: 0 12px; }
+  .game-stage .game-stats > :not([hidden]):first-child,
+  .game-stage .game-stats > [hidden] + :not([hidden]) { padding-left: 0; }
+  .game-stage .game-stats > :not([hidden]):last-child { padding-right: 0; }
+  .game-stage .game-stats > :not([hidden]) ~ :not([hidden]) { border-left: 1.5px solid rgb(30 70 110 / 0.18); }
+  .game-stage .sc-stars-pill { gap: 5px; }
+  .game-stage .game-pause,
+  .game-stage .ssj-help-btn {
+    left: auto;
+    right: 0;
+    top: 0;
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 50%;
+    box-shadow: 0 4px 14px rgb(16 84 115 / 0.14);
+  }
+  .game-stage .game-pause svg { width: 15px; height: 15px; }
+  .game-stage .ssj-help-btn { font-size: 20px; }
+  /* Three stats: centre the pill in the room left of the "?" so they never touch. */
+  .game-stage[data-game="step-skip-jump"] .game-hud { padding-right: 44px; }
+  .game-stage[data-game="step-skip-jump"] .game-stats { padding: 0 12px; }
+  .game-stage[data-game="step-skip-jump"] .game-stats > :not([hidden]) { padding: 0 8px; gap: 4px; }
+  .game-stage[data-game="step-skip-jump"] .game-stats > :not([hidden]):first-child { padding-left: 0; }
+  .game-stage[data-game="step-skip-jump"] .game-stats > :not([hidden]):last-child { padding-right: 0; }
+  /* Balloon Pop: the row sits at the bottom (balloons rise from there), centred, Pause on its right. */
+  .game-stage[data-game="balloon-pop"] .game-hud { left: 0; right: 0; bottom: 0; padding: 0; justify-content: center; }
+  .game-stage[data-game="balloon-pop"] .game-pause { top: auto; bottom: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1410,6 +1793,14 @@ html:has(.game-stage[data-game="star-catcher"]) .brand-logo { filter: drop-shado
   .sc-card .staff-note .staff-note-body { animation: none; }
   .sc-card .staff-note.sc-note-out { opacity: 0; }
   .sc-pop { animation: balloon-feedback-still 1.1s linear forwards; }
+  .lh-pad::before,
+  .lh-pad-art,
+  .lh-pad.is-golden .lh-pad-art,
+  .lh-glint,
+  .lh-pad.is-landed .lh-pad-art,
+  .lh-frog.is-blinking { animation: none; }
+  .lh-pad.is-sinking .lh-pad-art { animation: none; filter: drop-shadow(0 0 6px #ff6b6b); }
+  .lh-pop { animation: balloon-feedback-still 1s linear forwards; }
 }
 @keyframes balloon-feedback-still {
   0%, 75% { opacity: 1; }

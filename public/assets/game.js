@@ -1,20 +1,23 @@
 // Runtime for /play/<game-id> (game.html). nav.js calls boot() on arrival and
 // teardown() when leaving, like lesson.js.
-import { startSealChase } from './seal-chase.js?v=21';
-import { startBalloonPop } from './balloon-pop.js?v=11';
-import { startStepSkipJump } from './step-skip-jump.js?v=14';
-import { startStarCatcher } from './star-catcher.js?v=4';
-import { onNote } from './input.js?v=7';
+import { startSealChase } from './seal-chase.js?v=24';
+import { startBalloonPop } from './balloon-pop.js?v=14';
+import { startStepSkipJump } from './step-skip-jump.js?v=18';
+import { startStarCatcher } from './star-catcher.js?v=15';
+import { startLilyHopper } from './lily-hopper.js?v=5';
+import { onNote } from './input.js?v=8';
 import { hasSeenIntro, markIntroSeen } from './progress.js?v=2';
 
 var GAMES = {
   'seal-chase': { title: 'Seal Chase', start: startSealChase },
   'step-skip-jump': { title: 'Step, Skip, or Jump?', start: startStepSkipJump },
   'balloon-pop': { title: 'Balloon Pop', start: startBalloonPop },
-  'star-catcher': { title: 'Star Catcher', start: startStarCatcher }
+  'star-catcher': { title: 'Star Catcher', start: startStarCatcher },
+  'lily-hopper': { title: 'Lily Hopper', start: startLilyHopper }
 };
 
 var live = null;
+var liveGame = null;      // GAMES entry of the running game (for Restart)
 var offControls = null;
 
 // Shared by every game: the Pause button, and "press any key" on popups that
@@ -28,10 +31,21 @@ function bindControls(stage) {
   var overlay = stage.querySelector('[data-game-overlay]');
   var go = stage.querySelector('[data-game-overlay-go]');
   var pauseBtn = stage.querySelector('[data-game-pause]');
+  var goLabel = stage.querySelector('[data-game-overlay-go-label]');
+  var restartBtn = stage.querySelector('[data-game-overlay-restart]');
+  var confirmEl = stage.querySelector('[data-game-confirm]');
+  var confirmStay = stage.querySelector('[data-game-confirm-stay]');
+  var confirmExit = stage.querySelector('[data-game-confirm-exit]');
   var shownAt = performance.now();
-  var watch = overlay && typeof MutationObserver === 'function'
-    ? new MutationObserver(function () { if (!overlay.hidden) shownAt = performance.now(); })
-    : null;
+  // Every game opens its pause panel with a "Resume" button; tag it so the panel
+  // shows Resume, Restart and Exit (CSS: .game-overlay[data-mode="paused"]).
+  function markMode() {
+    if (overlay.hidden) return;
+    shownAt = performance.now();
+    var paused = !!goLabel && goLabel.textContent.trim() === 'Resume';
+    overlay.setAttribute('data-mode', paused ? 'paused' : 'start');
+  }
+  var watch = overlay && typeof MutationObserver === 'function' ? new MutationObserver(markMode) : null;
   if (watch) watch.observe(overlay, { attributes: true, attributeFilter: ['hidden'] });
 
   var settingsOpen = false;  // keys typed in Settings shouldn't press the popup button
@@ -55,26 +69,72 @@ function bindControls(stage) {
   function onPause() {
     if (live && live.pause) live.pause();
   }
-  // Opening Settings freezes the game quietly (no Paused popup) and closing it
-  // carries on. Games without hold/release pause the usual way.
+  // Opening Settings pauses the game for real: the pause panel is waiting
+  // when Settings closes (Step, Skip, or Jump has no panel and resumes itself).
   function onSettings(event) {
     settingsOpen = !!(event.detail && event.detail.open);
-    if (!live) return;
-    if (settingsOpen) {
-      if (live.hold) live.hold();
-      else if (live.pause) live.pause();
-    } else if (live.release) {
-      live.release();
+    if (settingsOpen && live && live.pause) live.pause();
+  }
+
+  // Restart: a fresh round of the same game, no opening panel.
+  function onRestart() {
+    if (!liveGame) return;
+    if (live) live.stop();
+    overlay.hidden = true;
+    live = liveGame.start(stage, { skipIntro: true });
+  }
+
+  // Back during a round asks first; the round is frozen while it asks.
+  function playing() {
+    return !!(live && live.isPlaying && live.isPlaying());
+  }
+  function openConfirm() {
+    if (live && live.hold) live.hold();
+    confirmEl.hidden = false;
+    confirmStay.focus();
+  }
+  function closeConfirm() {
+    confirmEl.hidden = true;
+    if (live && live.release) live.release();
+  }
+  function onNavClick(event) {
+    var back = event.target.closest && event.target.closest('#nav-mount .lesson-back');
+    if (!back || !confirmEl || !confirmEl.hidden || !playing()) return;
+    event.preventDefault();
+    event.stopPropagation();
+    openConfirm();
+  }
+  function onConfirmExit() {
+    confirmEl.hidden = true;
+    if (typeof window.pogoNavigate === 'function') window.pogoNavigate('/games');
+    else window.location.href = '/games';
+  }
+  function onConfirmKey(event) {
+    if (confirmEl && !confirmEl.hidden && event.key === 'Escape') {
+      event.stopPropagation();
+      closeConfirm();
     }
   }
 
+  document.addEventListener('keydown', onConfirmKey, true);
   document.addEventListener('keydown', onKey);
   document.addEventListener('pogo:settings', onSettings);
+  // Capture phase: runs before nav.js's own link handling.
+  document.addEventListener('click', onNavClick, true);
   if (pauseBtn) pauseBtn.addEventListener('click', onPause);
+  if (restartBtn) restartBtn.addEventListener('click', onRestart);
+  if (confirmStay) confirmStay.addEventListener('click', closeConfirm);
+  if (confirmExit) confirmExit.addEventListener('click', onConfirmExit);
   return function () {
+    document.removeEventListener('keydown', onConfirmKey, true);
     document.removeEventListener('keydown', onKey);
     document.removeEventListener('pogo:settings', onSettings);
+    document.removeEventListener('click', onNavClick, true);
     if (pauseBtn) pauseBtn.removeEventListener('click', onPause);
+    if (restartBtn) restartBtn.removeEventListener('click', onRestart);
+    if (confirmStay) confirmStay.removeEventListener('click', closeConfirm);
+    if (confirmExit) confirmExit.removeEventListener('click', onConfirmExit);
+    if (confirmEl) confirmEl.hidden = true;
     if (watch) watch.disconnect();
     offNote();
   };
@@ -120,6 +180,7 @@ export function teardown() {
   removeBackLink();
   if (offControls) offControls();
   offControls = null;
+  liveGame = null;
   if (!live) return;
   live.stop();
   live = null;
@@ -144,6 +205,7 @@ export function boot() {
   var introId = 'game:' + id;
   var skipIntro = hasSeenIntro(introId);
   if (!skipIntro) markIntroSeen(introId);
+  liveGame = game;
   live = game.start(stage, { skipIntro: skipIntro });
   offControls = bindControls(stage);
 }

@@ -1,4 +1,4 @@
-import { NOTE_LETTERS, SPEEDS, getGameSettings, saveGameSettings } from './game-settings.js?v=3';
+import { NOTE_LETTERS, SPEEDS, getGameSettings, saveGameSettings } from './game-settings.js?v=4';
 import { getBestScore } from './progress.js?v=2';
 
 var SPEED_LABELS = { slow: 'Slow', normal: 'Normal', fast: 'Fast' };
@@ -60,7 +60,8 @@ function dialogHtml() {
       ) +
       group('bulb', 'Helpers',
         toggleRow('showLetters', 'Letter on the note', 'Show the letter name on each note') +
-        toggleRow('showKeys', 'Show the piano keys', 'Light up the correct key on the onscreen piano')
+        toggleRow('showKeys', 'Show the piano keys', 'Light up the correct key on the onscreen piano') +
+        toggleRow('showKeyLetters', 'Letter on the piano key', 'Show the letter name on each onscreen piano key')
       ) +
       '<p class="game-settings-hint" data-game-settings-hint aria-live="polite"></p>' +
       '<footer class="game-settings-footer"><button type="button" class="game-settings-done" data-game-settings-close>Done</button></footer>' +

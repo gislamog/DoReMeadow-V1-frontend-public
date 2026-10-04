@@ -1,4 +1,5 @@
 import { getNote } from './notes.js';
+import { clefMarkup } from './clefs.js?v=1';
 
 export function showLetterAt(state, index) {
   if (!state) return true;
@@ -50,9 +51,11 @@ function trebleY(stepsFromC, top) {
   return e4 - (stepsFromC - 2) * (LINE_GAP / 2);
 }
 
+// Bass: G2 on the bottom line, so C3 (stepsFromC 0) is the 2nd space, three
+// half-steps up (same as seal-chase.js / step-skip-jump.js).
 function bassY(stepsFromC, top) {
   var g2 = lineY(top, 4);
-  return g2 - (stepsFromC + 2) * (LINE_GAP / 2);
+  return g2 - (stepsFromC + 3) * (LINE_GAP / 2);
 }
 
 function noteY(note, topForClef) {
@@ -60,7 +63,38 @@ function noteY(note, topForClef) {
   return trebleY(note.stepsFromC, topForClef);
 }
 
+// { line: n } or { space: n } (bass Meet lessons): highlight line n (1-5) or
+// space n (1-4) inside the staff, counted from the bottom, and number the
+// lines or spaces down the right edge.
+function guidedStaffLines(x1, x2, top, guide) {
+  var html = '';
+  var lineEnd = x2 - LINE_GAP * 2.4;
+  var numberX = x2 - LINE_GAP * 0.8;
+  var count = guide.line ? 5 : 4;
+  var target = guide.line || guide.space;
+  // y of line or space n (1 = bottom).
+  function yOf(n) {
+    return guide.line ? lineY(top, 5 - n) : lineY(top, 4 - n) + LINE_GAP * 0.5;
+  }
+  var hy = yOf(target);
+  var band = guide.line ? LINE_GAP * 0.72 : LINE_GAP * 1.04;
+  html += '<rect class="' + (guide.line ? 'staff-line-highlight' : 'staff-space-highlight') + '" x="' + (x1 - LINE_GAP * 0.45).toFixed(1) + '" y="' + (hy - band / 2).toFixed(1) + '" width="' + (lineEnd - x1 + LINE_GAP * 0.9).toFixed(1) + '" height="' + band.toFixed(1) + '" rx="' + (band / 2).toFixed(1) + '" />';
+  for (var i = 0; i < 5; i += 1) {
+    var y = lineY(top, i);
+    html += '<line class="staff-line" x1="' + x1.toFixed(1) + '" y1="' + y.toFixed(1) + '" x2="' + lineEnd.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke-width="' + LINE_STROKE.toFixed(2) + '" />';
+  }
+  for (var n = 1; n <= count; n += 1) {
+    var ny = yOf(n);
+    if (n === target) {
+      html += '<circle class="staff-line-number-highlight" cx="' + numberX.toFixed(1) + '" cy="' + (ny - LINE_GAP * 0.04).toFixed(1) + '" r="' + (LINE_GAP * 0.68).toFixed(1) + '" />';
+    }
+    html += '<text class="staff-line-number" x="' + numberX.toFixed(1) + '" y="' + ny.toFixed(1) + '" text-anchor="middle" dominant-baseline="middle">' + n + '</text>';
+  }
+  return html;
+}
+
 function staffLines(x1, x2, top, lineGuide) {
+  if (lineGuide && typeof lineGuide === 'object') return guidedStaffLines(x1, x2, top, lineGuide);
   var html = '';
   var guideKind = lineGuide;
   var lineEnd = guideKind ? x2 - LINE_GAP * 2.4 : x2;
@@ -111,39 +145,10 @@ function staffLines(x1, x2, top, lineGuide) {
   return html;
 }
 
-function trebleClef(top) {
-  var gY = lineY(top, 3);
-  var fontSize = Math.round(LINE_GAP * 5.1);
-  var x = STAFF_LEFT;
-  var y = gY + fontSize * 0.35;
-  return (
-    '<text class="staff-clef treble" x="' + x + '" y="' + y.toFixed(1) + '" font-size="' + fontSize + '">&#x1D11E;</text>'
-  );
-}
-
-// Bass (F) clef in staff units, as in seal-chase.js: a curl from a blob on the
-// F line (2nd line from the top), with a dot either side of that line.
-function bassClef(top) {
-  var g = LINE_GAP;
-  var fY = lineY(top, 1);
-  var x = STAFF_LEFT + g * 0.45;
-  function n(v) { return (v * g).toFixed(1); }
-  return (
-    '<g class="staff-clef bass" transform="translate(' + x.toFixed(1) + ' ' + fY.toFixed(1) + ')">' +
-      '<path d="M' + n(0.12) + ' ' + n(0) +
-        ' C' + n(0.05) + ' ' + n(-1.05) + ' ' + n(2.0) + ' ' + n(-1.3) + ' ' + n(2.1) + ' ' + n(-0.15) +
-        ' C' + n(2.2) + ' ' + n(1.1) + ' ' + n(1.1) + ' ' + n(2.2) + ' ' + n(-0.15) + ' ' + n(2.9) + '"' +
-        ' fill="none" stroke="#151515" stroke-width="' + n(0.25) + '" stroke-linecap="round" />' +
-      '<circle cx="' + n(0.34) + '" cy="' + n(0.02) + '" r="' + n(0.3) + '" />' +
-      '<circle cx="' + n(2.62) + '" cy="' + n(-0.48) + '" r="' + n(0.16) + '" />' +
-      '<circle cx="' + n(2.62) + '" cy="' + n(0.48) + '" r="' + n(0.16) + '" />' +
-    '</g>'
-  );
-}
-
+// The shared clefs (clefs.js), so every staff in the app draws the same symbols.
 function clefGlyph(kind, top) {
-  if (kind === 'bass') return bassClef(top);
-  return trebleClef(top);
+  var x = kind === 'bass' ? STAFF_LEFT + LINE_GAP * 0.3 : STAFF_LEFT + LINE_GAP * 0.15;
+  return clefMarkup(kind, x, top, LINE_GAP, 'staff-clef ' + (kind === 'bass' ? 'bass' : 'treble'));
 }
 
 // Curly brace joining a grand staff, left of the lines, plus the line that
@@ -254,23 +259,6 @@ function noteSvg(cx, cy, stemUp, index, extra, duration, letter, noteId) {
   );
 }
 
-function snapTrebleClef(svg, top) {
-  var clef = svg.querySelector('text.staff-clef.treble');
-  if (!clef) return;
-  try {
-    var gY = lineY(top, 3);
-    var box = clef.getBBox();
-    if (!box || !box.height) return;
-    var y = parseFloat(clef.getAttribute('y')) || 0;
-    var curlY = box.y + box.height * 0.50;
-    clef.setAttribute('y', (y + (gY - curlY)).toFixed(1));
-    box = clef.getBBox();
-    var x = parseFloat(clef.getAttribute('x')) || 0;
-    clef.setAttribute('x', (x + (STAFF_LEFT - box.x)).toFixed(1));
-  } catch (err) {
-    return;
-  }
-}
 
 function noteX() {
   return (STAFF_LEFT + STAFF_RIGHT) / 2;
@@ -300,7 +288,9 @@ export function mountStaff(element, options) {
       markDone: function () {},
       flashCorrect: function () {},
       flashHear: function () {},
-      clear: function () {}
+      clear: function () {},
+      showHelp: function () {},
+      hideHelp: function () {}
     };
   }
   var mode = (options && options.clef) || 'treble';
@@ -360,16 +350,6 @@ export function mountStaff(element, options) {
     if (panel && panel.style) {
       panel.style.setProperty('--staff-aspect', VIEW_W.toFixed(1) + ' / ' + VIEW_H.toFixed(1));
     }
-    try {
-      if (mode !== 'bass') snapTrebleClef(svg, STAFF_TOP);
-    } catch (err) {}
-  }
-
-  function placeClef() {
-    try {
-      if (!svg || mode === 'bass') return;
-      snapTrebleClef(svg, STAFF_TOP);
-    } catch (err) {}
   }
 
   function relayout() {
@@ -378,15 +358,12 @@ export function mountStaff(element, options) {
     if (svg && Math.abs(w - laidW) < 1) return;
     paintFrame();
     if (lastIds.length) renderNotes(lastIds, lastState);
+    if (helpId) renderHelp();
   }
 
   relayout();
   if (typeof requestAnimationFrame === 'function') {
-    requestAnimationFrame(placeClef);
     requestAnimationFrame(relayout);
-  }
-  if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
-    document.fonts.ready.then(placeClef).catch(function () {});
   }
   if (typeof ResizeObserver === 'function') {
     var resizeObs = new ResizeObserver(function () {
@@ -405,9 +382,71 @@ export function mountStaff(element, options) {
     var y = noteY(note, top);
     var stemUp = y >= lineY(top, 2);
     var extra = '';
+    // Middle C sits on a ledger line below the treble staff. Bass C3..B3 all fit
+    // on the staff (B3 is the space just above it), so no ledger there.
     if (note.clef === 'treble' && note.letter === 'C') extra += ledger(0, 0);
-    if (note.clef === 'bass' && note.stepsFromC >= 6) extra += ledger(0, 0);
     return noteSvg(cx, y, stemUp, index, extra, duration || 'quarter', showLetter === false ? '' : note.letter, noteId);
+  }
+
+  // Help (Star Catcher): faint ghost notes on the OTHER kind of position from
+  // noteId (only lines, with middle C's ledger line on a treble staff, if it
+  // sits in a space; only spaces if it's on a line),
+  // on every staff shown (both, on a grand staff). Each ghost note sits just
+  // left of its letter, in a column down the right edge. Shows the neighbours,
+  // not the answer.
+  var helpId = null;
+  var HELP_ALWAYS_SPACES = true;
+  var STAFF_LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+  // Position p: 0 = bottom line, odd = a space. Bottom line is E (treble) / G (bass).
+  function bottomLetterOf(clef) {
+    return clef === 'bass' ? 4 : 2;
+  }
+  function helpMarkup(noteId) {
+    var note = getNote(noteId);
+    if (!note) return '';
+    var noteTop = grand && note.clef === 'bass' ? GRAND_BASS_TOP : STAFF_TOP;
+    var p = Math.round((lineY(noteTop, 4) - noteY(note, noteTop)) / (LINE_GAP / 2));
+    // Trying out: always the spaces. Set HELP_ALWAYS_SPACES to false to go back
+    // to the other kind from the note (spaces for a line note, lines for a space note).
+    var wantSpaces = HELP_ALWAYS_SPACES || p % 2 === 0;
+    var staffs = grand
+      ? [{ clef: 'treble', top: STAFF_TOP }, { clef: 'bass', top: GRAND_BASS_TOP }]
+      : [{ clef: mode === 'bass' ? 'bass' : 'treble', top: STAFF_TOP }];
+    // Right to left: the number (counted from the bottom, as in the lessons'
+    // line and space guides), the letter, then the ghost note.
+    var numberX = STAFF_RIGHT - LINE_GAP * 0.6;
+    var lettersX = numberX - LINE_GAP * 1.3;
+    var ghostX = lettersX - LINE_GAP * 1.45;
+    var html = '<g class="staff-help">';
+    staffs.forEach(function (staff) {
+      var bottomY = lineY(staff.top, 4);
+      // Lines on the treble staff include middle C, on its ledger line below.
+      var from = !wantSpaces && staff.clef === 'treble' ? -2 : -1;
+      for (var q = from; q <= 9; q += 1) {
+        if ((Math.abs(q) % 2 === 1) !== wantSpaces) continue;
+        var y = bottomY - q * (LINE_GAP / 2);
+        var letter = STAFF_LETTERS[(bottomLetterOf(staff.clef) + q + 70) % 7];
+        if (q < 0 && !wantSpaces) {
+          html += '<line class="staff-help-ledger" x1="' + (ghostX - LINE_GAP * 0.95).toFixed(1) + '" y1="' + y.toFixed(1) + '" x2="' + (ghostX + LINE_GAP * 0.95).toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke-width="' + LINE_STROKE.toFixed(2) + '" />';
+        }
+        html += '<ellipse class="staff-help-note" cx="' + ghostX.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + (LINE_GAP * 0.62).toFixed(1) + '" ry="' + (LINE_GAP * 0.44).toFixed(1) + '" transform="rotate(-20 ' + ghostX.toFixed(1) + ' ' + y.toFixed(1) + ')" />';
+        html += '<circle class="staff-help-letter-bg" cx="' + lettersX.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (LINE_GAP * 0.5).toFixed(1) + '" />';
+        html += '<text class="staff-help-letter" x="' + lettersX.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + (LINE_GAP * 0.72).toFixed(1) + '" text-anchor="middle" dominant-baseline="central">' + letter + '</text>';
+        // Spaces 1-6 from the one below the staff; lines 1-5 from the bottom
+        // line (middle C's ledger line has no number).
+        var number = wantSpaces ? (q + 3) / 2 : q / 2 + 1;
+        if (number >= 1) {
+          html += '<text class="staff-help-number" x="' + numberX.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + (LINE_GAP * 0.66).toFixed(1) + '" text-anchor="middle" dominant-baseline="central">' + number + '</text>';
+        }
+      }
+    });
+    return html + '</g>';
+  }
+  function renderHelp() {
+    if (!svg) return;
+    var old = svg.querySelector('.staff-help');
+    if (old) old.remove();
+    if (helpId && layer) layer.insertAdjacentHTML('beforebegin', helpMarkup(helpId));
   }
 
   function noteAt(index) {
@@ -503,6 +542,8 @@ export function mountStaff(element, options) {
     markDone: markDone,
     flashCorrect: flashCorrect,
     flashHear: flashHear,
-    clear: clear
+    clear: clear,
+    showHelp: function (noteId) { helpId = noteId || null; renderHelp(); },
+    hideHelp: function () { helpId = null; renderHelp(); }
   };
 }

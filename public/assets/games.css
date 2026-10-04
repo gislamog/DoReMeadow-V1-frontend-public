@@ -1,4 +1,8 @@
-.games-page {
+/* No text cursor, no selecting. The settings popup is attached to <body>,
+   outside the page, so it gets the same rule itself. */
+.games-page,
+.game-settings-modal,
+.game-settings-modal * {
   caret-color: transparent;
   user-select: none;
   -webkit-user-select: none;

@@ -5,31 +5,35 @@
 //   Skip  past one position (line -> line, space -> space)
 //   Jump  farther than a skip
 // A round is ROUND questions. Note range and speed come from the game settings.
-import { play, unlock, setSpeakOnPlay } from './audio.js?v=7';
+import { play, unlock, setSpeakOnPlay } from './audio.js?v=10';
 import { getNote } from './notes.js';
-import { getGameSettings, DEFAULT_GAME_SETTINGS } from './game-settings.js?v=3';
+import { getGameSettings, DEFAULT_GAME_SETTINGS } from './game-settings.js?v=4';
 import { getBestScore, recordScore } from './progress.js?v=2';
+import { clefElement } from './clefs.js?v=1';
 
 var GAME_ID = 'step-skip-jump';
 var SVG_NS = 'http://www.w3.org/2000/svg';
 
-var W = 1000;             // viewBox width
 var G = 40;               // staff line gap (viewBox units)
 var HALF = G / 2;
 var STAFF_LEFT = 30;
-var STAFF_RIGHT = W - 30;
 var STAFF_TOP = G * 2.2;  // top line; room above for the clef and high notes
 var STAFF_BOTTOM = STAFF_TOP + G * 4;
 var H = STAFF_BOTTOM + G * 2.4;
-var NOTE_X = [440, 660];  // first note, second note
 var LANE_PAD = G * 1.6;   // highlight strips reach this far past the notes
+// The staff scales to its box's width, so phones get a shorter staff (a
+// narrower viewBox) and the two notes are drawn much larger.
+// w: viewBox width; noteX: first note, second note.
+var WIDE = { w: 1000, noteX: [440, 660] };
+var NARROW = { w: 540, noteX: [250, 400] };
+var NARROW_BELOW = 640;   // staff box width (CSS px) that switches to NARROW
 
 var ROUND = 10;
 var POINTS = 10;
 // Every delay is multiplied by this (game settings speed).
 var PACE = { slow: 1.35, normal: 1, fast: 0.7 };
 var PULSE_GAP_S = 0.75;   // first note pulse -> second note pulse
-var CYCLE_S = 2.8;        // the pulse pair repeats this often
+var REPEAT_S = 8;         // after the first pulse pair, it repeats this often
 var CHEER_S = 1.0;        // a right answer's word floats up, then the next question
 // The word for a right answer, by how many wrong tries came first.
 var CHEER_WORDS = ['Perfect!', 'Great!', 'Good!'];
@@ -113,65 +117,11 @@ function choiceHtml(kind) {
   '</button>';
 }
 
-// Like staff.js snapTrebleClef: centre the glyph's box on the G line.
-// centerY overrides that (the help panel centres it on the staff instead).
-function snapTrebleClef(clef, centerY) {
-  try {
-    var box = clef.getBBox();
-    if (!box || !box.height) return;
-    var gY = typeof centerY === 'number' ? centerY : STAFF_TOP + 3 * G;
-    var y = parseFloat(clef.getAttribute('y')) || 0;
-    clef.setAttribute('y', (y + gY - (box.y + box.height * 0.5)).toFixed(1));
-  } catch (err) {}
-}
-
-// Help panel clefs: centred top-to-bottom on the staff, so the clef sticks
-// out equally above and below. getBBox gives the font's box, not the drawn
-// glyph, and that gap differs per font; canvas measureText gives the glyph's
-// real ink above/below the baseline in whichever font the browser picked.
-var inkCtx = null;
-function snapHelpClefs(root) {
-  var mid = STAFF_TOP + 2 * G;
-  Array.prototype.forEach.call(root.querySelectorAll('.ssj-clef-treble'), function (clef) {
-    try {
-      if (!inkCtx) inkCtx = document.createElement('canvas').getContext('2d');
-      var size = parseFloat(clef.getAttribute('font-size'));
-      inkCtx.font = size + 'px ' + getComputedStyle(clef).fontFamily;
-      var m = inkCtx.measureText(clef.textContent);
-      var up = m.actualBoundingBoxAscent;
-      var down = m.actualBoundingBoxDescent;
-      if (up > 0 && down >= 0) {
-        // Ink spans baseline-up .. baseline+down; put its middle on the middle line.
-        clef.setAttribute('y', (mid + (up - down) / 2).toFixed(1));
-        return;
-      }
-    } catch (err) {}
-    snapTrebleClef(clef, mid);  // no ink metrics: centre the font's box instead
-  });
-}
-
+// The shared clefs (clefs.js), same as every other staff in the app.
 function clefSvg(clef) {
   var g = el('g', { class: 'ssj-clef' });
-  if (clef === 'treble') {
-    var size = Math.round(G * 5.1);
-    var text = el('text', { x: STAFF_LEFT + 6, y: (STAFF_TOP + 3 * G + size * 0.35).toFixed(1), 'font-size': size, class: 'ssj-clef-treble' });
-    text.textContent = '𝄞';
-    g.appendChild(text);
-    return g;
-  }
-  // Bass (F) clef in staff units, as in seal-chase.js: a curl from the F line
-  // (2nd line from the top) with a dot either side of it.
-  var n = function (v) { return (v * G).toFixed(1); };
-  var bass = el('g', { class: 'ssj-clef-bass', transform: 'translate(' + (STAFF_LEFT + 16) + ' ' + (STAFF_TOP + G) + ')' });
-  bass.appendChild(el('path', {
-    d: 'M' + n(0.12) + ' ' + n(0) +
-       ' C' + n(0.05) + ' ' + n(-1.05) + ' ' + n(2.0) + ' ' + n(-1.3) + ' ' + n(2.1) + ' ' + n(-0.15) +
-       ' C' + n(2.2) + ' ' + n(1.1) + ' ' + n(1.1) + ' ' + n(2.2) + ' ' + n(-0.15) + ' ' + n(2.9)
-  }));
-  bass.appendChild(el('circle', { class: 'ssj-clef-blob', cx: n(0.34), cy: n(0.02), r: n(0.3) }));
-  bass.appendChild(el('circle', { class: 'ssj-clef-blob', cx: n(2.62), cy: n(-0.48), r: n(0.16) }));
-  bass.appendChild(el('circle', { class: 'ssj-clef-blob', cx: n(2.62), cy: n(0.48), r: n(0.16) }));
-  g.appendChild(bass);
+  var x = STAFF_LEFT + (clef === 'bass' ? 0.3 : 0.15) * G;
+  g.appendChild(clefElement(clef, x, STAFF_TOP, G, 'ssj-clef-glyph'));
   return g;
 }
 
@@ -221,8 +171,8 @@ function helpStaffSvg(p) {
   var peakY = Math.min(y1, y2) - G * 2.1;
   // The same box for all three examples, so the staffs line up: room above
   // for the arc and the clef's top, and below for the clef's tail.
-  var top = STAFF_TOP - G * 1.4;
-  var bottom = STAFF_BOTTOM + G * 1.3;
+  var top = STAFF_TOP - G * 1.45;
+  var bottom = STAFF_BOTTOM + G * 1.7;
   var svg = el('svg', { class: 'ssj-help-staff', viewBox: '0 ' + top.toFixed(1) + ' ' + HELP_W + ' ' + (bottom - top).toFixed(1), 'aria-hidden': 'true' });
   for (var i = 0; i < 5; i += 1) {
     var y = STAFF_TOP + i * G;
@@ -349,13 +299,15 @@ export function startStepSkipJump(stage, opts) {
     choiceEls[btn.getAttribute('data-ssj-kind')] = btn;
   });
 
-  var svg = el('svg', { class: 'ssj-svg', viewBox: '0 0 ' + W + ' ' + H, preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': 'Staff with two notes' });
+  var layout = WIDE;
+  var NOTE_X = layout.noteX;
+  var svg = el('svg', { class: 'ssj-svg', viewBox: '0 0 ' + layout.w + ' ' + H, preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': 'Staff with two notes' });
   var lanes = el('g', { class: 'ssj-lanes' });
   svg.appendChild(lanes);
   var lines = el('g', { class: 'ssj-lines' });
   for (var i = 0; i < 5; i += 1) {
     var ly = STAFF_TOP + i * G;
-    lines.appendChild(el('line', { class: 'ssj-line', x1: STAFF_LEFT, x2: STAFF_RIGHT, y1: ly, y2: ly }));
+    lines.appendChild(el('line', { class: 'ssj-line', x1: STAFF_LEFT, x2: layout.w - 30, y1: ly, y2: ly }));
   }
   svg.appendChild(lines);
   var clefHolder = el('g');
@@ -369,22 +321,35 @@ export function startStepSkipJump(stage, opts) {
   svg.appendChild(fxLayer);
   staffHost.appendChild(svg);
 
+  // Pick WIDE or NARROW for the staff box's width; on a change, move the
+  // lines, the notes and (after a wrong answer) the path to the new layout.
+  function applyLayout() {
+    var next = staffHost.clientWidth && staffHost.clientWidth < NARROW_BELOW ? NARROW : WIDE;
+    if (next === layout) return;
+    layout = next;
+    NOTE_X = layout.noteX;
+    svg.setAttribute('viewBox', '0 0 ' + layout.w + ' ' + H);
+    Array.prototype.forEach.call(lines.children, function (line) { line.setAttribute('x2', layout.w - 30); });
+    if (!q) return;
+    q.nodes.forEach(function (node, n) { node.setAttribute('transform', 'translate(' + NOTE_X[n] + ' ' + positionY(q.p[n]) + ')'); });
+    fxLayer.innerHTML = '';
+    if (q.pathShown) {
+      lanes.innerHTML = '';
+      ghostLayer.innerHTML = '';
+      showPath();
+    }
+  }
+  var resizeObserver = window.ResizeObserver ? new ResizeObserver(applyLayout) : null;
+  if (resizeObserver) resizeObserver.observe(staffHost);
+  else window.addEventListener('resize', applyLayout);
+  applyLayout();
+
   var shownClef = null;
   function setClef(clef) {
     if (clef === shownClef) return;
     shownClef = clef;
     clefHolder.innerHTML = '';
-    var g = clefSvg(clef);
-    clefHolder.appendChild(g);
-    var treble = g.querySelector('.ssj-clef-treble');
-    if (treble) snapTrebleClef(treble);
-  }
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(function () {
-      var treble = clefHolder.querySelector('.ssj-clef-treble');
-      if (treble) snapTrebleClef(treble);
-      if (!help.hidden) snapHelpClefs(help);
-    }).catch(function () {});
+    clefHolder.appendChild(clefSvg(clef));
   }
 
   if (overlayArt) {
@@ -434,8 +399,6 @@ export function startStepSkipJump(stage, opts) {
     helpAfterClose = then || null;
     help.hidden = false;
     help.classList.add('is-open');
-    // Snap the clefs now that they're laid out (getBBox needs them visible).
-    snapHelpClefs(help);
     if (helpAnim) helpAnim.cancel();
     if (!reduceMotion && helpCard.animate) {
       helpAnim = helpCard.animate(
@@ -592,7 +555,7 @@ export function startStepSkipJump(stage, opts) {
     after(PULSE_GAP_S, function () {
       if (q && q.token === token && !q.answered) pulse(1);
     });
-    after(CYCLE_S, function () { pulseLoop(token); });
+    after(REPEAT_S, function () { pulseLoop(token); });
   }
 
   function popText(x, y, text, extraClass) {
@@ -613,10 +576,11 @@ export function startStepSkipJump(stage, opts) {
     var x1 = NOTE_X[0] - LANE_PAD;
     var x2 = NOTE_X[1] + LANE_PAD;
     var token = q.token;
+    var pathToken = q.pathToken = {};  // a re-layout redraws the path; drop the old one's steps
     for (var k = 0; k <= steps; k += 1) {
       (function (k) {
         after(0.2 + k * 0.32, function () {
-          if (!q || q.token !== token) return;
+          if (!q || q.token !== token || q.pathToken !== pathToken) return;
           var p = from + dir * k;
           var isLine = ((p % 2) + 2) % 2 === 0;
           var h = isLine ? HALF * 0.9 : G - 4;
@@ -789,9 +753,15 @@ export function startStepSkipJump(stage, opts) {
 
   return {
     pause: pause,
+    // No pause popup here, so hold/release are a silent pause and resume.
+    hold: pause,
+    release: resume,
+    isPlaying: function () { return phase === 'playing'; },
     stop: function () {
       setSpeakOnPlay(true);
       window.cancelAnimationFrame(raf);
+      if (resizeObserver) resizeObserver.disconnect();
+      else window.removeEventListener('resize', applyLayout);
       stage.removeEventListener('click', onChoice);
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('visibilitychange', onVisibility);

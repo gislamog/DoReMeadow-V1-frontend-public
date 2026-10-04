@@ -38,6 +38,47 @@ function ensure() {
   return ctx;
 }
 
+// --- Recorded piano: Salamander Grand Piano (Yamaha C5, by Alexander Holm,
+// CC-BY 3.0), one sample every three semitones over the range the game plays;
+// notes in between are the nearest sample, retuned. Until a sample has
+// loaded (or if it's missing), that note falls back to the synth tone. ---
+var SAMPLE_DIR = '/assets/audio/piano/';
+var SAMPLES = [['C3', 48], ['Ds3', 51], ['Fs3', 54], ['A3', 57], ['C4', 60], ['Ds4', 63], ['Fs4', 66], ['A4', 69], ['C5', 72]];
+var SAMPLE_LEVEL = 1.2;     // the recordings are quieter than the synth tone was
+var RING_S = 2.5;          // how long a note rings before it's faded out
+var buffers = {};          // by midi
+
+// Loaded as the page opens, so even the first key press is the real piano. An
+// offline context decodes without waiting for the tap that starts the sound,
+// and its buffers play in any context.
+function loadSamples() {
+  var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (typeof fetch !== 'function' || !OAC) return;
+  var ac = new OAC(1, 1, 44100);
+  SAMPLES.forEach(function (s) {
+    fetch(SAMPLE_DIR + s[0] + '.mp3')
+      .then(function (res) {
+        if (!res.ok) throw new Error(res.status);
+        return res.arrayBuffer();
+      })
+      .then(function (data) {
+        // The callback form: older Safari has no promise-returning decodeAudioData.
+        ac.decodeAudioData(data, function (buffer) { buffers[s[1]] = buffer; }, function () {});
+      })
+      .catch(function () {});
+  });
+}
+
+function nearestSample(midi) {
+  var best = null;
+  Object.keys(buffers).forEach(function (key) {
+    var m = Number(key);
+    if (best === null || Math.abs(m - midi) < Math.abs(best - midi)) best = m;
+  });
+  // Too far off, and a retuned sample sounds like a different instrument.
+  return best !== null && Math.abs(best - midi) <= 3 ? best : null;
+}
+
 export function setPianoVolume(value) {
   pianoVolume = clampVolume(value);
   if (master && ctx) master.gain.setTargetAtTime(pianoVolume / 100, ctx.currentTime, 0.025);
@@ -191,13 +232,19 @@ export function unlock() {
   var ac = ensure();
   if (!ac) return Promise.resolve(null);
   if (ac.state === 'running') return Promise.resolve(ac);
+  // Ask every time: a resume() outside a tap or key press is refused and its
+  // promise never settles, so waiting on that one would leave the piano
+  // silent for good. A later call, made during a tap, gets through.
+  ac.resume().catch(function () {});
   if (!resumeWait) {
-    resumeWait = ac.resume().then(function () {
-      resumeWait = null;
-      return ac;
-    }).catch(function () {
-      resumeWait = null;
-      return ac;
+    resumeWait = new Promise(function (resolve) {
+      function started() {
+        if (ac.state !== 'running') return;
+        ac.removeEventListener('statechange', started);
+        resumeWait = null;
+        resolve(ac);
+      }
+      ac.addEventListener('statechange', started);
     });
   }
   return resumeWait;
@@ -216,9 +263,13 @@ function pruneVoices(now) {
 
 function fadeVoice(voice, at) {
   try {
-    voice.gain.gain.cancelScheduledValues(at);
-    voice.gain.gain.setValueAtTime(0.12, at);
-    voice.gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.04);
+    var g = voice.gain.gain;
+    if (g.cancelAndHoldAtTime) g.cancelAndHoldAtTime(at);
+    else {
+      g.cancelScheduledValues(at);
+      g.setValueAtTime(0.12, at);
+    }
+    g.exponentialRampToValueAtTime(0.0001, at + 0.04);
     voice.osc.stop(at + 0.05);
     voice.stopAt = at + 0.05;
   } catch (err) {}
@@ -232,6 +283,25 @@ function startVoice(ac, freq) {
     if (voice.freq === freq) fadeVoice(voice, now);
   });
   if (voices.length > 6) fadeVoice(voices[0], now);
+
+  var midi = Math.round(69 + 12 * Math.log2(freq / 440));
+  var sampleMidi = nearestSample(midi);
+  if (sampleMidi !== null) {
+    var src = ac.createBufferSource();
+    var level = ac.createGain();
+    src.buffer = buffers[sampleMidi];
+    src.playbackRate.setValueAtTime(Math.pow(2, (midi - sampleMidi) / 12), now);
+    var end = now + Math.min(RING_S, src.buffer.duration);
+    level.gain.setValueAtTime(SAMPLE_LEVEL, now);
+    level.gain.setValueAtTime(SAMPLE_LEVEL, end - 0.4);
+    level.gain.exponentialRampToValueAtTime(0.0001, end);
+    src.connect(level);
+    level.connect(master);
+    src.start(now);
+    src.stop(end + 0.02);
+    voices.push({ osc: src, gain: level, freq: freq, stopAt: end + 0.02 });
+    return;
+  }
 
   var osc = ac.createOscillator();
   var gain = ac.createGain();
@@ -254,8 +324,11 @@ function playFreq(freq) {
     startVoice(ac, freq);
     return;
   }
+  // Played once the sound starts, unless that's a while off: notes pressed
+  // before the browser allowed sound shouldn't all come out at once later.
+  var asked = Date.now();
   unlock().then(function (ready) {
-    if (ready && ready.state === 'running') startVoice(ready, freq);
+    if (ready && ready.state === 'running' && Date.now() - asked < 500) startVoice(ready, freq);
   });
 }
 
@@ -280,6 +353,7 @@ export function play(noteId) {
 }
 
 if (typeof document !== 'undefined') {
+  loadSamples();
   document.addEventListener('pointerdown', function arm() {
     unlock();
     warmSpeech();

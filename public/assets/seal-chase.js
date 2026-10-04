@@ -1,12 +1,13 @@
 // Seal Chase: fish swim in from the right along the staff. Play a note to move
 // the seal to that line or space; if it's on a fish's note when the fish
 // reaches it, the seal eats it. Each fish that gets past costs a heart.
-import { mountPiano } from './piano.js?v=35';
-import { onNote } from './input.js?v=7';
-import { unlock, sayLetter, setSpeakOnPlay } from './audio.js?v=7';
+import { mountPiano } from './piano.js?v=36';
+import { onNote } from './input.js?v=8';
+import { unlock, sayLetter, setSpeakOnPlay } from './audio.js?v=10';
 import { getNote } from './notes.js';
-import { getGameSettings } from './game-settings.js?v=3';
+import { getGameSettings } from './game-settings.js?v=4';
 import { getBestScore, recordScore } from './progress.js?v=2';
+import { clefElement } from './clefs.js?v=1';
 
 var GAME_ID = 'seal-chase';
 var SVG_NS = 'http://www.w3.org/2000/svg';
@@ -117,20 +118,6 @@ function buildLayout(hasTreble, hasBass) {
   };
 }
 
-// Like staff.js snapTrebleClef: centre the glyph's box on the G line, since
-// the font's own baseline puts the curl in a different place per font.
-function snapTrebleClef(g, layout) {
-  var clef = g.querySelector('.seal-clef');
-  if (!clef || layout.staves.treble === undefined) return;
-  try {
-    var box = clef.getBBox();
-    if (!box || !box.height) return;
-    var gY = layout.staves.treble + 3 * G;
-    var y = parseFloat(clef.getAttribute('y')) || 0;
-    clef.setAttribute('y', (y + gY - (box.y + box.height * 0.5)).toFixed(1));
-  } catch (err) {}
-}
-
 function staffSvg(layout, width) {
   var g = el('g', { class: 'seal-staff' });
   Object.keys(layout.staves).forEach(function (clef) {
@@ -139,27 +126,9 @@ function staffSvg(layout, width) {
       var y = top + i * G;
       g.appendChild(el('line', { x1: STAFF_LEFT, y1: y, x2: width - STAFF_END_GAP, y2: y, class: 'seal-staff-line' }));
     }
-    if (clef === 'treble') {
-      // Same glyph and placement rule as staff.js (curl around the G line).
-      var size = Math.round(G * 5.1);
-      var text = el('text', { x: STAFF_LEFT + 4, y: (top + 3 * G + size * 0.35).toFixed(1), 'font-size': size, class: 'seal-clef' });
-      text.textContent = '𝄞';
-      g.appendChild(text);
-    } else {
-      // Bass (F) clef drawn in staff units: a curl starting on the F line
-      // (2nd line from the top) and two dots either side of that line.
-      var n = function (v) { return (v * G).toFixed(1); };
-      var clef = el('g', { class: 'seal-clef-bass', transform: 'translate(' + (STAFF_LEFT + 14) + ' ' + (top + G) + ')' });
-      clef.appendChild(el('path', {
-        d: 'M' + n(0.12) + ' ' + n(0) +
-           ' C' + n(0.05) + ' ' + n(-1.05) + ' ' + n(2.0) + ' ' + n(-1.3) + ' ' + n(2.1) + ' ' + n(-0.15) +
-           ' C' + n(2.2) + ' ' + n(1.1) + ' ' + n(1.1) + ' ' + n(2.2) + ' ' + n(-0.15) + ' ' + n(2.9)
-      }));
-      clef.appendChild(el('circle', { class: 'seal-clef-blob', cx: n(0.34), cy: n(0.02), r: n(0.3) }));
-      clef.appendChild(el('circle', { class: 'seal-clef-blob', cx: n(2.62), cy: n(-0.48), r: n(0.16) }));
-      clef.appendChild(el('circle', { class: 'seal-clef-blob', cx: n(2.62), cy: n(0.48), r: n(0.16) }));
-      g.appendChild(clef);
-    }
+    // The shared clefs (clefs.js), same as every other staff in the app.
+    var clefX = STAFF_LEFT + (clef === 'bass' ? 0.3 : 0.15) * G;
+    g.appendChild(clefElement(clef, clefX, top, G, 'seal-clef'));
   });
   return g;
 }
@@ -347,17 +316,13 @@ export function startSealChase(stage, opts) {
     var nextStaff = staffSvg(layout, viewW);
     svg.replaceChild(nextStaff, staff);
     staff = nextStaff;
-    snapTrebleClef(staff, layout);
   }
-  snapTrebleClef(staff, layout);
   fitField();
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(function () { snapTrebleClef(staff, layout); }).catch(function () {});
-  }
   var resizeObs = typeof ResizeObserver === 'function' ? new ResizeObserver(fitField) : null;
   if (resizeObs) resizeObs.observe(field);
 
   var piano = mountPiano(pianoHost, { range: hasTreble && hasBass ? 'both' : hasBass ? 'bass' : 'treble' });
+  piano.setKeyLetters(settings.showKeyLetters);
 
   // --- State ---
   var phase = 'ready';      // ready | playing | paused | over
@@ -647,6 +612,7 @@ export function startSealChase(stage, opts) {
     pause: pause,
     hold: hold,
     release: release,
+    isPlaying: function () { return phase === 'playing'; },
     stop: function () {
       setSpeakOnPlay(true);
       window.cancelAnimationFrame(raf);

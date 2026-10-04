@@ -1,5 +1,5 @@
-import { onNote } from '../input.js?v=7';
-import { play, unlock } from '../audio.js?v=7';
+import { onNote } from '../input.js?v=8';
+import { play, unlock } from '../audio.js?v=10';
 
 var PROMPT_GAP_MS = 700;
 var NEXT_ROUND_MS = 700;

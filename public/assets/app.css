@@ -166,6 +166,22 @@ button:focus-visible, a:focus-visible { outline: 3px solid #087a9d; outline-offs
 .lesson-back:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgb(16 84 115 / 0.16); }
 .lesson-back svg { display: block; flex: 0 0 auto; }
 .topbar:not(:has(.main-nav.is-lesson)) .lesson-back { display: none; }
+/* Games: the back button replaces the logo, and equal side columns (and equal
+   side padding) keep the title centred on the screen. Lessons keep the logo. */
+#nav-mount[data-active="games"] .topbar:has(.main-nav.is-lesson) {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  padding-left: 28px;
+}
+#nav-mount[data-active="games"] .topbar:has(.main-nav.is-lesson) .brand { display: none; }
+#nav-mount[data-active="games"] .topbar:has(.main-nav.is-lesson) .lesson-back {
+  position: static;
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+}
+#nav-mount[data-active="games"] .main-nav.is-lesson { grid-row: 1; }
+#nav-mount[data-active="games"] .topbar:has(.main-nav.is-lesson) .account-nav { grid-row: 1; }
 .main-nav .lesson-hud-title {
   margin: 0;
   font-family: 'Fredoka', 'Baloo 2', sans-serif;
@@ -505,22 +521,9 @@ button:focus-visible, a:focus-visible { outline: 3px solid #087a9d; outline-offs
   .topbar:has(.main-nav.is-lesson) .coins { display: none; }
   .main-nav.is-lesson { max-width: 100%; min-width: 0; padding: 6px 0 8px 48px; }
   .main-nav .lesson-hud-title { font-size: 22px; }
-  /* Games on phones: the back button replaces the logo, and equal side columns
-     keep the title centred on the screen (lessons keep the logo). */
-  #nav-mount[data-active="games"] .topbar:has(.main-nav.is-lesson) {
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    align-items: center;
-    padding-left: 0;
-  }
-  #nav-mount[data-active="games"] .topbar:has(.main-nav.is-lesson) .brand { display: none; }
-  #nav-mount[data-active="games"] .topbar:has(.main-nav.is-lesson) .lesson-back {
-    position: static;
-    grid-column: 1;
-    grid-row: 1;
-    justify-self: start;
-  }
-  #nav-mount[data-active="games"] .main-nav.is-lesson { grid-row: 1; padding: 6px 0; }
-  #nav-mount[data-active="games"] .topbar:has(.main-nav.is-lesson) .account-nav { grid-row: 1; }
+  /* Games on phones (back button in place of the logo, see above): no side padding. */
+  #nav-mount[data-active="games"] .topbar:has(.main-nav.is-lesson) { padding-left: 0; }
+  #nav-mount[data-active="games"] .main-nav.is-lesson { padding: 6px 0; }
   .main-nav .lesson-steps { gap: 6px; }
   .main-nav .lesson-step { width: 28px; height: 28px; font-size: 13px; }
   .app-screen { padding: calc(84px + env(safe-area-inset-top)) 12px 40px; }
@@ -556,7 +559,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #087a9d; outline-offs
 .settings-drawer.is-open .settings-drawer-backdrop { opacity: 1; }
 .settings-drawer-panel { position: absolute; top: 0; right: 0; width: min(560px, 100%); height: 100%; box-sizing: border-box; overflow-x: hidden; overflow-y: auto; padding: 16px 18px 14px; background: #fffdf8; border-radius: 22px 0 0 22px; box-shadow: -12px 0 34px rgb(16 84 115 / 0.2); transform: translateX(100%); transition: transform 220ms ease; }
 .settings-drawer.is-open .settings-drawer-panel { transform: translateX(0); }
-.settings-drawer-close { position: absolute; top: 16px; right: 13px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #e7f4fb; color: #17476c; font-size: 26px; line-height: 1; cursor: pointer; }
+.settings-drawer-close { position: absolute; top: 16px; right: 13px; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: #e7f4fb; color: #17476c; font-size: 26px; line-height: 1; cursor: pointer; }
 .settings-drawer-heading { display: flex; align-items: center; gap: 9px; margin: 3px 42px 17px 2px; color: #123b63; }
 .settings-drawer-heading h2 { margin: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 30px; line-height: 1; }
 .settings-drawer-gear { font-size: 38px; line-height: 1; color: #102e4d; }

@@ -1,49 +1,92 @@
 export const LEARN_PATH = '/learn';
 
+// Sections 4-6 repeat sections 1-3 on the bass staff (ids end in "-bass");
+// section 7 mixes both staffs on a grand staff (ids end in "-both").
 export const SECTION_LESSONS = [
   ['meet-c', 'meet-e', 'find-c-e', 'c-or-e', 'copy-c-e', 'meet-g', 'find-c-e-g', 'c-e-or-g', 'place-c-e-g', 'copy-c-e-g'],
   ['meet-d', 'meet-f', 'find-d-f', 'd-or-f', 'copy-d-f'],
-  ['copy-c-d-e-f-g', 'find-c-d-e-f-g', 'c-d-e-f-or-g', 'place-c-d-e-f-g']
+  ['copy-c-d-e-f-g', 'find-c-d-e-f-g', 'c-d-e-f-or-g', 'place-c-d-e-f-g'],
+  ['meet-c-bass', 'meet-e-bass', 'find-c-e-bass', 'c-or-e-bass', 'copy-c-e-bass', 'meet-g-bass', 'find-c-e-g-bass', 'c-e-or-g-bass', 'place-c-e-g-bass', 'copy-c-e-g-bass'],
+  ['meet-d-bass', 'meet-f-bass', 'find-d-f-bass', 'd-or-f-bass', 'copy-d-f-bass'],
+  ['copy-c-d-e-f-g-bass', 'find-c-d-e-f-g-bass', 'c-d-e-f-or-g-bass', 'place-c-d-e-f-g-bass'],
+  ['find-c-e-g-both', 'find-d-f-both', 'c-d-e-f-or-g-both', 'place-c-d-e-f-g-both', 'copy-c-d-e-f-g-both']
 ];
 
 var SECTION_1_TOTAL = SECTION_LESSONS[0].length;
 var SECTION_2_TOTAL = SECTION_LESSONS[1].length;
 var SECTION_3_TOTAL = SECTION_LESSONS[2].length;
+var SECTION_7_TOTAL = SECTION_LESSONS[6].length;
 
-var C_TO_G = ['treble_c', 'treble_d', 'treble_e', 'treble_f', 'treble_g'];
+var C_TO_G = ['C', 'D', 'E', 'F', 'G'];
 
 // Subtitle for the "Find X" step of each Meet lesson: where the note sits.
 var MEET_FIND_HELP = {
-  C: 'Middle C sits on a short line below the staff.',
-  D: 'D sits in the space just below the staff.',
-  E: 'E sits on the 1st line from the bottom.',
-  F: 'F sits in the 1st space from the bottom.',
-  G: 'G sits on the 2nd line from the bottom.'
+  treble: {
+    C: 'Middle C sits on a short line below the staff.',
+    D: 'D sits in the space just below the staff.',
+    E: 'E sits on the 1st line from the bottom.',
+    F: 'F sits in the 1st space from the bottom.',
+    G: 'G sits on the 2nd line from the bottom.'
+  },
+  bass: {
+    C: 'This C sits in the 2nd space from the bottom.',
+    D: 'D sits on the 3rd line from the bottom.',
+    E: 'E sits in the 3rd space from the bottom.',
+    F: 'F sits on the 4th line from the bottom.',
+    G: 'G sits in the 4th space from the bottom.'
+  }
 };
+
+// The staff guide a Meet lesson draws (staff.js lineGuide).
+var MEET_LINE_GUIDE = {
+  treble: { C: 'c', D: 'd', E: 'e', F: 'f', G: 'g' },
+  bass: { C: { space: 2 }, D: { line: 3 }, E: { space: 3 }, F: { line: 4 }, G: { space: 4 } }
+};
+
+// clef: 'treble' (default), 'bass', or 'both' (bass and treble, low to high).
+function clefOf(options) {
+  return options.clef || 'treble';
+}
+
+function noteIds(letters, clef) {
+  var clefs = clef === 'both' ? ['bass', 'treble'] : [clef];
+  var out = [];
+  clefs.forEach(function (c) {
+    letters.forEach(function (letter) { out.push(c + '_' + letter.toLowerCase()); });
+  });
+  return out;
+}
+
+// Treble lessons keep their plain ids; the others get "-bass" / "-both".
+function withClef(id, clef) {
+  return clef === 'treble' ? id : id + '-' + clef;
+}
 
 function meetLesson(options) {
   var letter = options.letter;
   var lower = letter.toLowerCase();
+  var clef = clefOf(options);
   var learned = options.learned || letter;
+  var note = clef + '_' + lower;
   return {
-    id: 'meet-' + lower,
+    id: withClef('meet-' + lower, clef),
     letter: letter,
     title: options.index + '. Meet ' + letter,
     cardTitle: 'Meet ' + letter,
     completeMessage: 'You learned ' + learned + '!',
     sectionIndex: options.index,
     sectionTotal: options.total || SECTION_1_TOTAL,
-    staff: 'treble',
-    piano: 'treble',
+    staff: clef,
+    piano: clef,
+    lineGuide: MEET_LINE_GUIDE[clef][letter] || false,
     coins: 10,
     penalizeStars: false,
-    next: options.next || null,
     steps: [
       {
         id: 'find-' + lower,
         title: 'Find ' + letter,
-        help: MEET_FIND_HELP[letter] || "Let's listen to the note " + letter + ' and find it on the piano.',
-        note: 'treble_' + lower,
+        help: MEET_FIND_HELP[clef][letter] || "Let's listen to the note " + letter + ' and find it on the piano.',
+        note: note,
         repeats: 1,
         visible: 1,
         duration: 'quarter',
@@ -53,7 +96,7 @@ function meetLesson(options) {
         id: 'play-' + lower,
         title: 'Play ' + letter,
         help: 'Play each ' + letter + ' on the staff.',
-        note: 'treble_' + lower,
+        note: note,
         repeats: 3,
         visible: 3,
         duration: 'quarter',
@@ -66,8 +109,9 @@ function meetLesson(options) {
 function findPairLesson(options) {
   var a = options.a;
   var b = options.b;
-  var id = 'find-' + a.toLowerCase() + '-' + b.toLowerCase();
-  var pool = ['treble_' + a.toLowerCase(), 'treble_' + b.toLowerCase()];
+  var clef = clefOf(options);
+  var id = withClef('find-' + a.toLowerCase() + '-' + b.toLowerCase(), clef);
+  var pool = noteIds([a, b], clef);
   var pair = a + ' and ' + b;
   return {
     id: id,
@@ -77,10 +121,9 @@ function findPairLesson(options) {
     completeMessage: 'You found ' + pair + '!',
     sectionIndex: options.index,
     sectionTotal: options.total,
-    staff: 'treble',
-    piano: 'treble',
+    staff: clef,
+    piano: clef,
     coins: 10,
-    next: options.next || null,
     steps: [
       {
         id: id + '-1',
@@ -113,8 +156,9 @@ function findPairLesson(options) {
 function pairOrLesson(options) {
   var a = options.a;
   var b = options.b;
-  var id = a.toLowerCase() + '-or-' + b.toLowerCase();
-  var pool = ['treble_' + a.toLowerCase(), 'treble_' + b.toLowerCase()];
+  var clef = clefOf(options);
+  var id = withClef(a.toLowerCase() + '-or-' + b.toLowerCase(), clef);
+  var pool = noteIds([a, b], clef);
   var either = a + ' or ' + b;
   return {
     id: id,
@@ -124,10 +168,9 @@ function pairOrLesson(options) {
     completeMessage: 'You told ' + a + ' from ' + b + '!',
     sectionIndex: options.index,
     sectionTotal: options.total,
-    staff: 'treble',
-    piano: 'treble',
+    staff: clef,
+    piano: clef,
     coins: 10,
-    next: options.next || null,
     steps: [
       {
         id: id + '-1',
@@ -163,18 +206,21 @@ function letterList(letters, conj) {
   return letters.slice(0, -1).join(', ') + ', ' + conj + ' ' + letters[letters.length - 1];
 }
 
-function trebleIds(letters) {
-  return letters.map(function (letter) { return 'treble_' + letter.toLowerCase(); });
-}
-
 function slug(letters) {
   return letters.join('-').toLowerCase();
 }
 
+// Help line for a step: "on the piano" / "on the staff", plus a nudge to use
+// both hands on a grand staff.
+function onBoth(text, clef) {
+  return clef === 'both' ? text + ' Use both hands!' : text;
+}
+
 function findManyLesson(options) {
   var letters = options.letters;
-  var id = 'find-' + slug(letters);
-  var pool = trebleIds(letters);
+  var clef = clefOf(options);
+  var id = withClef('find-' + slug(letters), clef);
+  var pool = noteIds(letters, clef);
   var all = letterList(letters, 'and');
   return {
     id: id,
@@ -184,15 +230,14 @@ function findManyLesson(options) {
     completeMessage: 'You found ' + all + '!',
     sectionIndex: options.index,
     sectionTotal: options.total,
-    staff: 'treble',
-    piano: 'treble',
+    staff: clef,
+    piano: clef,
     coins: 10,
-    next: options.next || null,
     steps: [
       {
         id: id + '-1',
         title: 'Find ' + all,
-        help: 'Find each ' + all + ' on the piano.',
+        help: onBoth('Find each ' + all + ' on the piano.', clef),
         pool: pool,
         random: true,
         repeats: 6,
@@ -204,7 +249,7 @@ function findManyLesson(options) {
       {
         id: id + '-2',
         title: 'Play ' + all,
-        help: 'Play each ' + all + ' on the staff.',
+        help: onBoth('Play each ' + all + ' on the staff.', clef),
         pool: pool,
         random: true,
         repeats: 6,
@@ -219,8 +264,9 @@ function findManyLesson(options) {
 
 function whichManyLesson(options) {
   var letters = options.letters;
-  var id = slug(letters.slice(0, -1)) + '-or-' + letters[letters.length - 1].toLowerCase();
-  var pool = trebleIds(letters);
+  var clef = clefOf(options);
+  var id = withClef(slug(letters.slice(0, -1)) + '-or-' + letters[letters.length - 1].toLowerCase(), clef);
+  var pool = noteIds(letters, clef);
   var any = letterList(letters, 'or');
   return {
     id: id,
@@ -230,15 +276,14 @@ function whichManyLesson(options) {
     completeMessage: 'You told ' + letterList(letters, 'and') + ' apart!',
     sectionIndex: options.index,
     sectionTotal: options.total,
-    staff: 'treble',
-    piano: 'treble',
+    staff: clef,
+    piano: clef,
     coins: 10,
-    next: options.next || null,
     steps: [
       {
         id: id + '-1',
         title: any + '?',
-        help: 'Which is it, ' + any + '? Play each note.',
+        help: onBoth('Which is it, ' + any + '? Play each note.', clef),
         pool: pool,
         random: true,
         repeats: 6,
@@ -251,7 +296,7 @@ function whichManyLesson(options) {
       {
         id: id + '-2',
         title: 'Play ' + any,
-        help: 'Play each ' + any + ' on the staff.',
+        help: onBoth('Play each ' + any + ' on the staff.', clef),
         pool: pool,
         random: true,
         repeats: 6,
@@ -267,8 +312,10 @@ function whichManyLesson(options) {
 
 function placeManyLesson(options) {
   var letters = options.letters;
-  var id = 'place-' + slug(letters);
-  var pool = trebleIds(letters);
+  var clef = clefOf(options);
+  var id = withClef('place-' + slug(letters), clef);
+  // Low to high, so on a grand staff "up" from bass G carries on to treble C.
+  var pool = noteIds(letters, clef);
   var all = letterList(letters, 'and');
   return {
     id: id,
@@ -278,10 +325,9 @@ function placeManyLesson(options) {
     completeMessage: 'You placed ' + all + '!',
     sectionIndex: options.index,
     sectionTotal: options.total,
-    staff: 'treble',
-    piano: 'treble',
+    staff: clef,
+    piano: clef,
     coins: 10,
-    next: options.next || null,
     steps: [
       {
         id: id + '-1',
@@ -304,25 +350,27 @@ function placeManyLesson(options) {
 }
 
 function copyLesson(options) {
+  var clef = clefOf(options);
+  var all = letterList(options.letters, 'and');
+  var id = withClef('copy-' + slug(options.letters), clef);
   return {
-    id: options.id,
-    letter: options.letter || 'C',
-    title: options.title,
-    cardTitle: options.cardTitle,
-    completeMessage: options.completeMessage,
+    id: id,
+    letter: options.letters[0],
+    title: options.index + '. Copy ' + all,
+    cardTitle: 'Copy ' + all,
+    completeMessage: 'You copied ' + all + '!',
     sectionIndex: options.index,
     sectionTotal: options.total || SECTION_1_TOTAL,
-    staff: 'treble',
-    piano: 'treble',
+    staff: clef,
+    piano: clef,
     coins: 10,
-    next: options.next || null,
     steps: [
       {
-        id: options.id + '-1',
+        id: id + '-1',
         activity: 'echo',
-        title: options.cardTitle,
-        help: 'Listen to the tune, then play it back.',
-        pool: options.pool,
+        title: 'Copy ' + all,
+        help: onBoth('Listen to the tune, then play it back.', clef),
+        pool: noteIds(options.letters, clef),
         random: true,
         repeats: 3,
         visible: 3,
@@ -336,60 +384,64 @@ function copyLesson(options) {
   };
 }
 
-export const LESSONS = {
-  'meet-c': meetLesson({ letter: 'C', index: 1, next: 'meet-e', learned: 'middle C' }),
-  'meet-e': meetLesson({ letter: 'E', index: 2, next: 'find-c-e' }),
-  'find-c-e': findPairLesson({ a: 'C', b: 'E', index: 3, total: SECTION_1_TOTAL, next: 'c-or-e' }),
-  'c-or-e': pairOrLesson({ a: 'C', b: 'E', index: 4, total: SECTION_1_TOTAL, next: 'copy-c-e' }),
-  'copy-c-e': copyLesson({
-    id: 'copy-c-e',
-    title: '5. Copy C and E',
-    cardTitle: 'Copy C and E',
-    completeMessage: 'You copied C and E!',
-    index: 5,
-    next: 'meet-g',
-    pool: ['treble_c', 'treble_e']
-  }),
-  'meet-g': meetLesson({ letter: 'G', index: 6, next: 'find-c-e-g' }),
-  'find-c-e-g': findManyLesson({ letters: ['C', 'E', 'G'], index: 7, total: SECTION_1_TOTAL, next: 'c-e-or-g' }),
-  'c-e-or-g': whichManyLesson({ letters: ['C', 'E', 'G'], index: 8, total: SECTION_1_TOTAL, next: 'place-c-e-g' }),
-  'place-c-e-g': placeManyLesson({ letters: ['C', 'E', 'G'], index: 9, total: SECTION_1_TOTAL, next: 'copy-c-e-g' }),
-  'copy-c-e-g': copyLesson({
-    id: 'copy-c-e-g',
-    title: '10. Copy C, E, and G',
-    cardTitle: 'Copy C, E, and G',
-    completeMessage: 'You copied C, E, and G!',
-    index: 10,
-    pool: ['treble_c', 'treble_e', 'treble_g']
-  }),
-  'meet-d': meetLesson({ letter: 'D', index: 1, total: SECTION_2_TOTAL, next: 'meet-f' }),
-  'meet-f': meetLesson({ letter: 'F', index: 2, total: SECTION_2_TOTAL, next: 'find-d-f' }),
-  'find-d-f': findPairLesson({ a: 'D', b: 'F', index: 3, total: SECTION_2_TOTAL, next: 'd-or-f' }),
-  'd-or-f': pairOrLesson({ a: 'D', b: 'F', index: 4, total: SECTION_2_TOTAL, next: 'copy-d-f' }),
-  'copy-d-f': copyLesson({
-    id: 'copy-d-f',
-    letter: 'D',
-    title: '5. Copy D and F',
-    cardTitle: 'Copy D and F',
-    completeMessage: 'You copied D and F!',
-    index: 5,
-    total: SECTION_2_TOTAL,
-    pool: ['treble_d', 'treble_f']
-  }),
-  'copy-c-d-e-f-g': copyLesson({
-    id: 'copy-c-d-e-f-g',
-    title: '1. Copy C, D, E, F, and G',
-    cardTitle: 'Copy C, D, E, F, and G',
-    completeMessage: 'You copied C, D, E, F, and G!',
-    index: 1,
-    total: SECTION_3_TOTAL,
-    next: 'find-c-d-e-f-g',
-    pool: C_TO_G
-  }),
-  'find-c-d-e-f-g': findManyLesson({ letters: ['C', 'D', 'E', 'F', 'G'], index: 2, total: SECTION_3_TOTAL, next: 'c-d-e-f-or-g' }),
-  'c-d-e-f-or-g': whichManyLesson({ letters: ['C', 'D', 'E', 'F', 'G'], index: 3, total: SECTION_3_TOTAL, next: 'place-c-d-e-f-g' }),
-  'place-c-d-e-f-g': placeManyLesson({ letters: ['C', 'D', 'E', 'F', 'G'], index: 4, total: SECTION_3_TOTAL })
-};
+// Sections 1-3 (treble) and 4-6 (bass) are the same lessons on a different staff.
+function cegSection(clef) {
+  var o = { clef: clef, total: SECTION_1_TOTAL };
+  var c = clef === 'treble' ? 'middle C' : 'C on the bass staff';
+  return [
+    meetLesson(Object.assign({ letter: 'C', index: 1, learned: c }, o)),
+    meetLesson(Object.assign({ letter: 'E', index: 2 }, o)),
+    findPairLesson(Object.assign({ a: 'C', b: 'E', index: 3 }, o)),
+    pairOrLesson(Object.assign({ a: 'C', b: 'E', index: 4 }, o)),
+    copyLesson(Object.assign({ letters: ['C', 'E'], index: 5 }, o)),
+    meetLesson(Object.assign({ letter: 'G', index: 6 }, o)),
+    findManyLesson(Object.assign({ letters: ['C', 'E', 'G'], index: 7 }, o)),
+    whichManyLesson(Object.assign({ letters: ['C', 'E', 'G'], index: 8 }, o)),
+    placeManyLesson(Object.assign({ letters: ['C', 'E', 'G'], index: 9 }, o)),
+    copyLesson(Object.assign({ letters: ['C', 'E', 'G'], index: 10 }, o))
+  ];
+}
+
+function dfSection(clef) {
+  var o = { clef: clef, total: SECTION_2_TOTAL };
+  return [
+    meetLesson(Object.assign({ letter: 'D', index: 1 }, o)),
+    meetLesson(Object.assign({ letter: 'F', index: 2 }, o)),
+    findPairLesson(Object.assign({ a: 'D', b: 'F', index: 3 }, o)),
+    pairOrLesson(Object.assign({ a: 'D', b: 'F', index: 4 }, o)),
+    copyLesson(Object.assign({ letters: ['D', 'F'], index: 5 }, o))
+  ];
+}
+
+function cdefgSection(clef) {
+  var o = { clef: clef, total: SECTION_3_TOTAL };
+  return [
+    copyLesson(Object.assign({ letters: C_TO_G, index: 1 }, o)),
+    findManyLesson(Object.assign({ letters: C_TO_G, index: 2 }, o)),
+    whichManyLesson(Object.assign({ letters: C_TO_G, index: 3 }, o)),
+    placeManyLesson(Object.assign({ letters: C_TO_G, index: 4 }, o))
+  ];
+}
+
+// Section 7: both staffs at once. Find the notes in each hand first, then
+// tell all ten apart, place them, and copy tunes that move between hands.
+function bothSection() {
+  var o = { clef: 'both', total: SECTION_7_TOTAL };
+  return [
+    findManyLesson(Object.assign({ letters: ['C', 'E', 'G'], index: 1 }, o)),
+    findPairLesson(Object.assign({ a: 'D', b: 'F', index: 2 }, o)),
+    whichManyLesson(Object.assign({ letters: C_TO_G, index: 3 }, o)),
+    placeManyLesson(Object.assign({ letters: C_TO_G, index: 4 }, o)),
+    copyLesson(Object.assign({ letters: C_TO_G, index: 5 }, o))
+  ];
+}
+
+export const LESSONS = {};
+[].concat(
+  cegSection('treble'), dfSection('treble'), cdefgSection('treble'),
+  cegSection('bass'), dfSection('bass'), cdefgSection('bass'),
+  bothSection()
+).forEach(function (lesson) { LESSONS[lesson.id] = lesson; });
 
 export function getLesson(id) {
   return LESSONS[id] || null;

@@ -13,6 +13,7 @@
   var lessonMod = null;
   var coveMod = null;
   var gameMod = null;
+  var songsMod = null;
 
   function pageKeyFromPath(pathname) {
     var path = String(pathname || '').replace(/\/+$/, '').replace(/\.html$/, '');
@@ -120,12 +121,13 @@
 
   function activatePage(dest) {
     if (gameMod && typeof gameMod.teardown === 'function') gameMod.teardown();
+    if (songsMod && typeof songsMod.teardown === 'function') songsMod.teardown();
     if (coveMod && typeof coveMod.teardown === 'function' && (!dest || dest.key !== 'home')) {
       coveMod.teardown();
       coveMod = null;
     }
     if (dest && dest.kind === 'lesson') {
-      import('./lesson.js?v=96').then(function (mod) {
+      import('./lesson.js?v=103').then(function (mod) {
         lessonMod = mod;
         if (mod && typeof mod.boot === 'function') mod.boot();
       });
@@ -133,19 +135,25 @@
     }
     if (lessonMod && typeof lessonMod.teardown === 'function') lessonMod.teardown();
     if (dest && dest.kind === 'game') {
-      import('./game.js?v=40').then(function (mod) {
+      import('./game.js?v=55').then(function (mod) {
         gameMod = mod;
         if (mod && typeof mod.boot === 'function') mod.boot();
       });
       return;
     }
     if (dest && dest.key === 'learn') {
-      import('./learn.js?v=30').then(function (mod) {
+      import('./learn.js?v=31').then(function (mod) {
+        if (mod && typeof mod.boot === 'function') mod.boot();
+      });
+    }
+    if (dest && dest.key === 'songs') {
+      import('./songs.js?v=2').then(function (mod) {
+        songsMod = mod;
         if (mod && typeof mod.boot === 'function') mod.boot();
       });
     }
     if (dest && dest.key === 'games') {
-      import('./games.js?v=6').then(function (mod) {
+      import('./games.js?v=7').then(function (mod) {
         if (mod && typeof mod.boot === 'function') mod.boot();
       });
     }
@@ -281,7 +289,7 @@
           : fallback;
       } catch (err) { return fallback; }
     }
-    var audioModule = import('./audio.js?v=7');
+    var audioModule = import('./audio.js?v=10');
     var volumeControls = {};
     Array.prototype.forEach.call(panel.querySelectorAll('[data-volume]'), function (slider) {
       var kind = slider.getAttribute('data-volume');
@@ -473,7 +481,7 @@
       midiStatus.textContent = 'Looking for a piano...';
       navigator.requestMIDIAccess().then(function (access) {
         midiAccess = access;
-        return Promise.all([import('./notes.js'), import('./input.js?v=7')]);
+        return Promise.all([import('./notes.js'), import('./input.js?v=8')]);
       }).then(function (modules) {
         Object.keys(modules[0].NOTES).forEach(function (key) {
           var note = modules[0].NOTES[key];
@@ -512,7 +520,7 @@
       keyboardConfigButton.focus();
     }
     function openKeyboardConfig() {
-      import('./input.js?v=7').then(function (mod) {
+      import('./input.js?v=8').then(function (mod) {
         inputModule = mod;
         currentKeyMap = inputModule.getKeyMap();
         renderKeyMap();

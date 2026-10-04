@@ -10,10 +10,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Fredoka:wght@500;600;700;800&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/app.css?v=79">
-  <link rel="stylesheet" href="assets/lesson.css?v=84">
-  <link rel="stylesheet" href="assets/game.css?v=30">
-  <script src="assets/nav.js?v=119" defer></script>
+  <link rel="stylesheet" href="assets/app.css?v=81">
+  <link rel="stylesheet" href="assets/lesson.css?v=85">
+  <link rel="stylesheet" href="assets/game.css?v=44">
+  <script src="assets/nav.js?v=134" defer></script>
 </head>
 <body>
   <div class="app-bg" aria-hidden="true"></div>
@@ -79,11 +79,22 @@
               <h2 id="game-overlay-title" data-game-overlay-title></h2>
               <p data-game-overlay-text></p>
               <div class="game-overlay-actions">
-                <a class="game-overlay-secondary" href="/games" data-game-overlay-back>Back to Games</a>
+                <a class="game-overlay-secondary" href="/games" data-game-overlay-back><span class="when-start">Back to Games</span><span class="when-paused">Exit</span></a>
+                <button type="button" class="game-overlay-secondary game-overlay-restart" data-game-overlay-restart>Restart</button>
                 <button type="button" class="game-overlay-primary" data-game-overlay-go>
                   <span data-game-overlay-go-label>Start</span>
                   <small class="game-overlay-anykey">(or press any key)</small>
                 </button>
+              </div>
+            </div>
+          </div>
+          <div class="game-overlay game-confirm" data-game-confirm hidden>
+            <div class="game-overlay-card" role="alertdialog" aria-modal="true" aria-labelledby="game-confirm-title">
+              <h2 id="game-confirm-title">Exit game?</h2>
+              <p>Your score so far is saved.</p>
+              <div class="game-overlay-actions">
+                <button type="button" class="game-overlay-secondary" data-game-confirm-exit>Exit</button>
+                <button type="button" class="game-overlay-primary" data-game-confirm-stay>Keep Playing</button>
               </div>
             </div>
           </div>

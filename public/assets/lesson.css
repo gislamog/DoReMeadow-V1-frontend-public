@@ -478,9 +478,6 @@ html:has(.lesson-page) body::-webkit-scrollbar {
   stroke: #151515;
 }
 .pogo-staff .staff-clef { fill: #151515; }
-.pogo-staff .staff-clef.treble {
-  font-family: 'Noto Sans Symbols 2', 'Segoe UI Symbol', 'Times New Roman', serif;
-}
 .pogo-staff .staff-brace { fill: #151515; }
 .staff-note-body {
   transform-origin: 0px 0px;

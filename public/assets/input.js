@@ -1,4 +1,4 @@
-import { play } from './audio.js?v=7';
+import { play } from './audio.js?v=10';
 
 var listeners = [];
 var DEFAULT_KEY_MAP = {

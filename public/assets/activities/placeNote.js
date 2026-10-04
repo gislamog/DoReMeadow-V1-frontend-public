@@ -1,5 +1,5 @@
-import { noteSequence } from './playNote.js?v=17';
-import { play } from '../audio.js?v=7';
+import { noteSequence } from './playNote.js?v=18';
+import { play } from '../audio.js?v=10';
 
 var DEFAULT_LADDER = ['treble_c', 'treble_e', 'treble_g'];
 

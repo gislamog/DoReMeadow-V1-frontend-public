@@ -2,11 +2,11 @@
 // piano sits at the top). Play the key as the balloon reaches the target ring
 // to pop it. The closer to the ideal moment, the more points. Balloons that
 // get past just float away; a round is a fixed number of balloons.
-import { mountPiano } from './piano.js?v=35';
-import { onNote } from './input.js?v=7';
-import { unlock, sayLetter, setSpeakOnPlay } from './audio.js?v=7';
+import { mountPiano } from './piano.js?v=36';
+import { onNote } from './input.js?v=8';
+import { unlock, sayLetter, setSpeakOnPlay } from './audio.js?v=10';
 import { getNote } from './notes.js';
-import { getGameSettings } from './game-settings.js?v=3';
+import { getGameSettings } from './game-settings.js?v=4';
 import { recordScore } from './progress.js?v=2';
 
 var GAME_ID = 'balloon-pop';
@@ -359,6 +359,7 @@ export function startBalloonPop(stage, opts) {
   document.body.insertBefore(clouds, document.querySelector('.app-screen'));
 
   var piano = mountPiano(pianoHost, { range: hasTreble && hasBass ? 'both' : hasBass ? 'bass' : 'treble' });
+  piano.setKeyLetters(settings.showKeyLetters);
   heartsEl.hidden = true;
 
   // Phones: show only the keys chosen in Game Settings, so each one is big enough to tap.
@@ -374,7 +375,7 @@ export function startBalloonPop(stage, opts) {
         return !trim || pool.indexOf(clef + '_' + l.toLowerCase()) !== -1;
       });
       board.querySelectorAll('.piano-key').forEach(function (key) {
-        key.hidden = kept.indexOf(key.textContent.trim()) === -1;
+        key.hidden = kept.indexOf(key.getAttribute('aria-label')) === -1;
       });
       board.querySelectorAll('.piano-black').forEach(function (black, i) {
         var a = WHITE_ORDER.indexOf(BLACK_AFTER[i]);
@@ -913,6 +914,7 @@ export function startBalloonPop(stage, opts) {
     pause: pause,
     hold: hold,
     release: release,
+    isPlaying: function () { return phase === 'playing'; },
     stop: function () {
       setSpeakOnPlay(true);
       window.cancelAnimationFrame(raf);

@@ -1,10 +1,10 @@
-import { getLesson, LEARN_PATH, lessonSteps, nextPath } from './curriculum.js?v=23';
-import { mountStaff } from './staff.js?v=49';
-import { mountPiano } from './piano.js?v=35';
-import { startPlayNote } from './activities/playNote.js?v=17';
-import { startPlaceNote } from './activities/placeNote.js?v=11';
-import { startEchoNote } from './activities/echoNote.js?v=9';
-import { play, unlock } from './audio.js?v=7';
+import { getLesson, LEARN_PATH, lessonSteps, nextPath } from './curriculum.js?v=24';
+import { mountStaff } from './staff.js?v=55';
+import { mountPiano } from './piano.js?v=36';
+import { startPlayNote } from './activities/playNote.js?v=18';
+import { startPlaceNote } from './activities/placeNote.js?v=12';
+import { startEchoNote } from './activities/echoNote.js?v=10';
+import { play, unlock } from './audio.js?v=10';
 import { getNote } from './notes.js';
 import { STAR_COUNT, STAR_EMPTY, STAR_FULL, isUngraded, lessonStars } from './stars.js';
 import { markLessonComplete, hasSeenIntro, markIntroSeen } from './progress.js?v=2';
@@ -204,13 +204,14 @@ export function boot() {
 
   var staffHost = document.querySelector('[data-staff-host]');
   var pianoHost = document.querySelector('[data-piano-host]');
-  // Every Meet lesson shows the right hand over the piano on its Find step.
-  var meetHand = isMeetLesson(lesson);
+  // Every treble Meet lesson shows the right hand over the piano on its Find
+  // step (the hand art is a right hand, so the bass Meet lessons go without).
+  var meetHand = isMeetLesson(lesson) && staffClef(lesson.staff) === 'treble';
   playCard.classList.toggle('is-meet-hand', meetHand);
   pianoHost.classList.toggle('is-meet-hand', meetHand);
   var staff = mountStaff(staffHost, {
       clef: staffClef(lesson.staff),
-      lineGuide: lesson.id === 'meet-e' ? 'e' : lesson.id === 'meet-g' ? 'g' : lesson.id === 'meet-d' ? 'd' : lesson.id === 'meet-f' ? 'f' : lesson.id === 'meet-c' ? 'c' : false
+      lineGuide: lesson.lineGuide || false
   });
   var piano = mountPiano(pianoHost, {
     range: lesson.piano,
@@ -452,7 +453,7 @@ export function boot() {
 
   if (PLACE_INTRO_LESSONS.indexOf(lesson.id) !== -1) {
     var introSeen = PLACE_INTRO_LESSONS.some(hasSeenIntro);
-    setupPlaceIntro(abort.signal, !introSeen);
+    setupPlaceIntro(abort.signal, !introSeen, lesson.staff === 'bass' ? 'bass' : 'treble');
     if (!introSeen) markIntroSeen(lesson.id);
   }
   runLessonSteps();
@@ -503,12 +504,14 @@ function watchCardFit(card, signal) {
   }
 }
 
-var PLACE_INTRO_LESSONS = ['place-c-e-g', 'place-c-d-e-f-g'];
-var INTRO_NOTE_IDS ={ c: 'treble_c', e: 'treble_e', g: 'treble_g' };
+// Seeing the intro in any of these counts for all of them; the "?" button
+// brings it back in each.
+var PLACE_INTRO_LESSONS = ['place-c-e-g', 'place-c-d-e-f-g', 'place-c-e-g-bass', 'place-c-d-e-f-g-bass', 'place-c-d-e-f-g-both'];
 var INTRO_SEQUENCE = ['c', 'e', 'g'];
 var INTRO_STEP_MS = 1100;
 
-function setupPlaceIntro(signal, openNow) {
+// clef: the staff the demo note moves on ('treble' or 'bass').
+function setupPlaceIntro(signal, openNow, clef) {
   var modal = document.querySelector('[data-intro-modal]');
   var card = document.querySelector('[data-intro-card]');
   var staffHost = document.querySelector('[data-intro-staff-host]');
@@ -523,7 +526,7 @@ function setupPlaceIntro(signal, openNow) {
     document.body.appendChild(modal);
   }
 
-  var introStaff = mountStaff(staffHost, { clef: 'treble' });
+  var introStaff = mountStaff(staffHost, { clef: clef });
   var timers = [];
   var loopToken = 0;
 
@@ -547,7 +550,7 @@ function setupPlaceIntro(signal, openNow) {
   }
 
   function showNote(letter) {
-    introStaff.showNotes([INTRO_NOTE_IDS[letter]], {
+    introStaff.showNotes([clef + '_' + letter], {
       current: -1,
       doneCount: 0,
       duration: 'quarter',

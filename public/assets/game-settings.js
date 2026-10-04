@@ -4,6 +4,7 @@
 //   speed          'slow' | 'normal' | 'fast'
 //   showLetters    letter name drawn on each note
 //   showKeys       correct key lit up on the onscreen piano
+//   showKeyLetters letter name on each onscreen piano key
 
 export var NOTE_LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 export var SPEEDS = ['slow', 'normal', 'fast'];
@@ -16,7 +17,8 @@ export var DEFAULT_GAME_SETTINGS = {
   bass: ['F', 'A'],
   speed: 'normal',
   showLetters: true,
-  showKeys: true
+  showKeys: true,
+  showKeyLetters: true
 };
 
 function flag(value, fallback) {
@@ -44,7 +46,8 @@ export function getGameSettings() {
     bass: cleanLetters(saved.bass, DEFAULT_GAME_SETTINGS.bass),
     speed: SPEEDS.indexOf(saved.speed) !== -1 ? saved.speed : DEFAULT_GAME_SETTINGS.speed,
     showLetters: flag(saved.showLetters, DEFAULT_GAME_SETTINGS.showLetters),
-    showKeys: flag(saved.showKeys, DEFAULT_GAME_SETTINGS.showKeys)
+    showKeys: flag(saved.showKeys, DEFAULT_GAME_SETTINGS.showKeys),
+    showKeyLetters: flag(saved.showKeyLetters, DEFAULT_GAME_SETTINGS.showKeyLetters)
   };
   if (!settings.treble.length && !settings.bass.length) {
     settings.treble = DEFAULT_GAME_SETTINGS.treble.slice();
@@ -58,7 +61,8 @@ export function saveGameSettings(settings) {
     bass: cleanLetters(settings.bass, []),
     speed: settings.speed,
     showLetters: !!settings.showLetters,
-    showKeys: !!settings.showKeys
+    showKeys: !!settings.showKeys,
+    showKeyLetters: !!settings.showKeyLetters
   };
   try { localStorage.setItem(KEY, JSON.stringify(clean)); } catch (err) {}
 }

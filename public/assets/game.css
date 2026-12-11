@@ -1255,18 +1255,29 @@ html:has(.game-stage[data-game="star-catcher"]) .brand-logo { filter: drop-shado
   .game-stage[data-game="star-catcher"] .game-coins img { width: 18px; height: 18px; }
 }
 
-/* Help: a small lightbulb pill in the staff panel's corner. */
-.sc-card .sc-staff { position: relative; }
+/* Help: a lightbulb button at the end of the letter row, as tall as the
+   letters (off the staff, so it never covers the hint letters). */
+.sc-answers {
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  gap: clamp(8px, 1.4vw, 14px);
+  width: 100%;
+}
+.sc-answers .sc-letters { flex: 1 1 auto; width: auto; min-width: 0; }
 .sc-help {
-  position: absolute; top: 8px; right: 8px; z-index: 2;
-  display: inline-flex; align-items: center; gap: 4px;
-  padding: 5px 11px 5px 8px; border: 0; border-radius: 999px;
+  flex: none;
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-width: 56px;
+  padding: 4px 10px; border: 0; border-radius: 20px;
   background: #fff3c9; color: #8a5a00;
-  font: 800 13px 'Fredoka', 'Nunito', sans-serif;
-  box-shadow: 0 2px 0 #e8cf7e; cursor: pointer;
+  font: 800 13px/1 'Fredoka', 'Nunito', sans-serif;
+  box-shadow: 0 5px 0 #e8cf7e; cursor: pointer;
+  touch-action: manipulation;
 }
 .sc-help:disabled { opacity: 0.45; cursor: default; }
-.sc-help.is-on { background: #ffd35c; color: #5c3d00; box-shadow: 0 2px 0 #d9a92d; }
+.sc-help.is-on { background: #ffd35c; color: #5c3d00; box-shadow: 0 5px 0 #d9a92d; }
+.sc-help:focus-visible { outline: 3px solid #087a9d; outline-offset: 3px; }
 /* Ghost notes and their letters (staff.js showHelp). */
 .staff-help-note { fill: rgb(70 90 110 / 0.28); }
 .staff-help-ledger { stroke: rgb(70 90 110 / 0.45); stroke-linecap: round; }
@@ -1274,8 +1285,9 @@ html:has(.game-stage[data-game="star-catcher"]) .brand-logo { filter: drop-shado
 .staff-help-letter-bg { fill: #fff3c9; stroke: #e8cf7e; stroke-width: 1.2; }
 .staff-help-letter { fill: #7a5200; font-family: 'Fredoka', 'Nunito', sans-serif; font-weight: 800; }
 @media (max-width: 700px) {
-  .sc-help { top: 5px; right: 5px; padding: 3px 8px 3px 6px; font-size: 11px; }
-  .sc-help svg { width: 14px; height: 14px; }
+  .sc-answers { gap: 6px; }
+  .sc-help { min-width: 40px; padding: 2px 6px; border-radius: 16px; font-size: 10px; }
+  .sc-help svg { width: 18px; height: 18px; }
 }
 @keyframes sc-pop {
   0% { opacity: 0; transform: translateY(8px) scale(0.6); }
@@ -1805,4 +1817,49 @@ html:has(.game-stage[data-game="lily-hopper"]) .main-nav .lesson-hud-title { col
 @keyframes balloon-feedback-still {
   0%, 75% { opacity: 1; }
   100% { opacity: 0; }
+}
+
+/* Star Catcher on a short screen (a laptop, a phone on its side): the nav,
+   score pill, Pause and the letter buttons all go down a size, and the jars
+   take less of the height (star-catcher.js measure), so the staff gets the
+   room. Phones held upright have their own sizes above. */
+@media (max-height: 700px) and (min-width: 701px) {
+  html:has(.game-stage[data-game="star-catcher"]) #nav-mount { padding-top: calc(6px + env(safe-area-inset-top)); padding-bottom: 4px; }
+  html:has(.game-stage[data-game="star-catcher"]) #nav-mount[data-active="games"] .topbar:has(.main-nav.is-lesson) { min-height: 0; padding-top: 2px; padding-bottom: 2px; }
+  html:has(.game-stage[data-game="star-catcher"]) #nav-mount .account-nav { min-height: 44px; gap: 8px; }
+  html:has(.game-stage[data-game="star-catcher"]) #nav-mount[data-active="games"] .topbar:has(.main-nav.is-lesson) .lesson-back {
+    min-width: 38px; min-height: 38px; padding: 4px 14px 4px 10px; font-size: 14px;
+  }
+  html:has(.game-stage[data-game="star-catcher"]) #nav-mount .coins,
+  html:has(.game-stage[data-game="star-catcher"]) #nav-mount .settings { min-height: 38px; padding-top: 3px; padding-bottom: 3px; font-size: 15px; }
+  html:has(.game-stage[data-game="star-catcher"]) #nav-mount .coins-icon,
+  html:has(.game-stage[data-game="star-catcher"]) #nav-mount .coins-icon img,
+  html:has(.game-stage[data-game="star-catcher"]) #nav-mount .settings-icon,
+  html:has(.game-stage[data-game="star-catcher"]) #nav-mount .settings-icon img { width: 22px; height: 22px; }
+  html:has(.game-stage[data-game="star-catcher"]) #nav-mount .main-nav.is-lesson { padding: 4px 14px; }
+  html:has(.game-stage[data-game="star-catcher"]) #nav-mount .main-nav .lesson-hud-title { font-size: 22px; }
+  .app-screen.game-page:has(.game-stage[data-game="star-catcher"]) { padding-top: calc(60px + env(safe-area-inset-top)); }
+
+  .game-stage[data-game="star-catcher"] .game-hud { padding-bottom: 6px; }
+  .game-stage[data-game="star-catcher"] .game-stats { gap: 12px; padding: 3px 16px 3px 12px; }
+  .game-stage[data-game="star-catcher"] .game-score { gap: 5px; font-size: 14px; }
+  .game-stage[data-game="star-catcher"] .game-score strong,
+  .game-stage[data-game="star-catcher"] .game-coins strong { font-size: 22px; }
+  .game-stage[data-game="star-catcher"] .game-coins img { width: 22px; height: 22px; }
+  .game-stage[data-game="star-catcher"] .game-pause { min-height: 34px; padding: 4px 12px 4px 10px; font-size: 15px; box-shadow: 0 4px 14px rgb(16 84 115 / 0.14); }
+  .game-stage[data-game="star-catcher"] .game-pause svg { width: 16px; height: 16px; }
+
+  .sc-card { gap: 6px; padding: 6px 10px; border-width: 3px; border-radius: 22px; }
+  .sc-card .sc-staff { padding: 4px 6px; border-width: 2px; border-radius: 16px; }
+  .sc-answers { gap: 8px; }
+  .sc-letter { min-width: 40px; height: clamp(34px, 7.5vh, 52px); border-radius: 14px; font-size: clamp(18px, 4.6vh, 28px); box-shadow: 0 3px 0 #2f37a0; }
+  .sc-letter:hover:not(:disabled) { box-shadow: 0 5px 0 #2f37a0; }
+  .sc-letter:active:not(:disabled) { box-shadow: 0 1px 0 #2f37a0; }
+  .sc-help { min-width: 44px; padding: 2px 8px; border-radius: 14px; font-size: 10px; box-shadow: 0 3px 0 #e8cf7e; }
+  .sc-help.is-on { box-shadow: 0 3px 0 #d9a92d; }
+  .sc-help svg { width: 16px; height: 16px; }
+}
+/* Phones held upright on a short screen: smaller letter buttons, bigger staff. */
+@media (max-width: 700px) and (max-height: 700px) {
+  .sc-letter { height: 44px; font-size: 22px; }
 }

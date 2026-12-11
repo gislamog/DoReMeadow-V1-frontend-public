@@ -344,15 +344,18 @@ export function startStarCatcher(stage, opts) {
   pileLayer.setAttribute('aria-hidden', 'true');
   flyLayer.setAttribute('aria-hidden', 'true');
   card.innerHTML =
-    '<div class="sc-staff staff-panel"><div class="staff-host" data-sc-staff></div>' +
-      '<button type="button" class="sc-help" data-sc-help aria-pressed="false" disabled>' +
-        '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z"/></svg>' +
+    '<div class="sc-staff staff-panel"><div class="staff-host" data-sc-staff></div></div>' +
+    // Help sits at the end of the letter row, off the staff, so it can't
+    // cover the hint letters down the staff's right edge.
+    '<div class="sc-answers">' +
+      '<div class="sc-letters" role="group" aria-label="Which letter is the note?">' +
+        letters.map(function (l) {
+          return '<button type="button" class="sc-letter" data-sc-letter="' + l + '" disabled>' + l + '</button>';
+        }).join('') +
+      '</div>' +
+      '<button type="button" class="sc-help" data-sc-help aria-pressed="false" aria-label="Help" disabled>' +
+        '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z"/></svg>' +
         '<span>Help</span></button>' +
-    '</div>' +
-    '<div class="sc-letters" role="group" aria-label="Which letter is the note?">' +
-      letters.map(function (l) {
-        return '<button type="button" class="sc-letter" data-sc-letter="' + l + '" disabled>' + l + '</button>';
-      }).join('') +
     '</div>';
   var staffHost = card.querySelector('[data-sc-staff]');
   var letterEls = {};
@@ -712,8 +715,10 @@ export function startStarCatcher(stage, opts) {
     if (w !== fieldW || h !== fieldH) {
       fieldW = w;
       fieldH = h;
-      // As big as fits: 30% of the height, or three across the width.
-      jarW = Math.max(64, Math.min(h * 0.3 / JAR_ASPECT, 290, (w - 12) / (MAX_JARS + 0.16)));
+      // As big as fits: 30% of the height (22% on a short screen, so the
+      // staff gets the room), or three across the width.
+      var share = h < 460 ? 0.22 : 0.3;
+      jarW = Math.max(56, Math.min(h * share / JAR_ASPECT, 290, (w - 12) / (MAX_JARS + 0.16)));
       jarH = jarW * JAR_ASPECT;
       jarTop = h - jarH - 2;
       layoutJars();

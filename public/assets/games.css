@@ -258,6 +258,24 @@
   box-shadow: 0 2px 0 #2a6fd1;
 }
 
+/* Games not built yet: greyed out, with a "Coming Soon" tag in place of Play. */
+.game-card.is-soon { background: #f4f7fa; box-shadow: 0 6px 16px rgb(16 84 115 / 0.08); }
+.game-card.is-soon .game-card-art { filter: grayscale(0.75); opacity: 0.6; }
+.game-card.is-soon .game-card-body h3,
+.game-card.is-soon .game-card-body p { opacity: 0.55; }
+.game-soon {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #e2e8ee;
+  color: #5d7186;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
 .game-play-icon {
   display: inline-block;
   width: 0;
@@ -577,6 +595,7 @@
   .game-best-star { width: 14px; height: 14px; }
   .game-play { gap: 5px; padding: 5px 11px; font-size: 12px; box-shadow: 0 3px 0 #2a6fd1; }
   .game-play-icon { border-width: 5px 0 5px 8px; }
+  .game-soon { padding: 5px 11px; font-size: 11px; }
 
   /* Game Settings popup: compact enough to fit one phone screen without scrolling. */
   .game-settings-modal { padding: 10px; }

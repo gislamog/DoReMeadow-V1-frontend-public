@@ -3,7 +3,7 @@
 import { startSealChase } from './seal-chase.js?v=24';
 import { startBalloonPop } from './balloon-pop.js?v=14';
 import { startStepSkipJump } from './step-skip-jump.js?v=18';
-import { startStarCatcher } from './star-catcher.js?v=15';
+import { startStarCatcher } from './star-catcher.js?v=16';
 import { startLilyHopper } from './lily-hopper.js?v=5';
 import { onNote } from './input.js?v=8';
 import { hasSeenIntro, markIntroSeen } from './progress.js?v=2';

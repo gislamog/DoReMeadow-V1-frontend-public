@@ -135,7 +135,7 @@
     }
     if (lessonMod && typeof lessonMod.teardown === 'function') lessonMod.teardown();
     if (dest && dest.kind === 'game') {
-      import('./game.js?v=55').then(function (mod) {
+      import('./game.js?v=56').then(function (mod) {
         gameMod = mod;
         if (mod && typeof mod.boot === 'function') mod.boot();
       });
@@ -706,7 +706,9 @@
       if (navigating) return;
       navigating = true;
 
-      fetch(nextUrl.pathname, { credentials: 'same-origin' })
+      // no-cache: always check with the server, so a page cached from an
+      // earlier deploy can't pull in that deploy's CSS next to today's JS.
+      fetch(nextUrl.pathname, { credentials: 'same-origin', cache: 'no-cache' })
         .then(function (res) {
           if (!res.ok) throw new Error('nav fetch');
           return res.text();
